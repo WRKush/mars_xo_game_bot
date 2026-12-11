@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script>(function(){function fmt(a){if(a instanceof Error)return a.message;if(typeof a==="object"&&a!==null){try{return JSON.stringify(a)}catch(e){return String(a)}}return String(a)}function send(t,m,l){try{parent.postMessage({__stc:1,type:t,msg:m,line:l},"*")}catch(e){}}["log","info","warn","error"].forEach(function(m){var o=console[m];console[m]=function(){send(m,Array.prototype.map.call(arguments,fmt).join(" "));if(o)o.apply(console,arguments)}});window.addEventListener("error",function(e){send("error",e.message,e.lineno)});window.addEventListener("unhandledrejection",function(e){send("error","Promise: "+fmt(e.reason))});})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Марсианские крестики-нолики</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg-color: #140c0a;
+      --card-bg: #221411;
+      --cell-bg: #2d1a16;
+      --accent-mars: #e0533c;
+      --accent-glow: rgba(224, 83, 60, 0.35);
+      --x-color: #ff6b4a;
+      --o-color: #4ad8ff;
+      --crater-bg: #0c0706;
+      --text-main: #f5ebe8;
+      --text-muted: #a68b85;
+      --border-color: #422721;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 14px;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 12px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--x-color);
+      text-transform: uppercase;
+      text-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .controls-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      width: 100%;
+      max-width: 440px;
+      margin-bottom: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 3px;
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-tab.active {
+      background: var(--accent-mars);
+      color: #fff;
+    }
+
+    .status-bar {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 14px;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+    }
+
+    .turn-indicator {
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-x { color: var(--x-color); }
+    .badge-o { color: var(--o-color); }
+
+    .expansion-info {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .board-wrapper {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      background: var(--card-bg);
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .board {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      gap: 5px;
+      transition: all 0.3s ease;
+    }
+
+    .cell {
+      background: var(--cell-bg);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      transition: transform 0.15s, background-color 0.2s, border-color 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .cell:active {
+      transform: scale(0.94);
+    }
+
+    .cell.x {
+      color: var(--x-color);
+      text-shadow: 0 0 10px rgba(255, 107, 74, 0.4);
+    }
+
+    .cell.o {
+      color: var(--o-color);
+      text-shadow: 0 0 10px rgba(74, 216, 255, 0.4);
+    }
+
+    .cell.scorched {
+      background: var(--crater-bg);
+      border: 1px dashed #3d221c;
+      cursor: not-allowed;
+      color: #54332c;
+    }
+
+    .cell.burn-target {
+      border: 1.5px solid #ff9d00;
+      animation: pulseBurn 1s infinite alternate;
+    }
+
+    .cell.win-cell {
+      background: rgba(224, 83, 60, 0.25);
+      border: 2px solid #fff;
+    }
+
+    @keyframes pulseBurn {
+      from { box-shadow: inset 0 0 4px rgba(255, 157, 0, 0.3); }
+      to { box-shadow: inset 0 0 14px rgba(255, 157, 0, 0.8); }
+    }
+
+    .action-panel {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .burn-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #ff9d00;
+      background: linear-gradient(135deg, #3b1d12, #26110b);
+      color: #ffb84d;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .burn-btn.active {
+      background: #ff9d00;
+      color: #140c0a;
+      box-shadow: 0 0 15px rgba(255, 157, 0, 0.5);
+    }
+
+    .burn-btn:disabled {
+      opacity: 0.38;
+      border-color: var(--border-color);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .bottom-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sec-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .share-btn {
+      background: #1d4e68;
+      border-color: #2b7499;
+      color: #e3f6ff;
+    }
+
+    .rules-box {
+      margin-top: 10px;
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      border: 1px solid var(--border-color);
+    }
+
+    .rules-box summary {
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .rules-box ul {
+      margin-top: 6px;
+      padding-left: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      background: var(--accent-mars);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+      transition: all 0.25s;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast">Экспансия сектора!</div>
+
+  <header>
+    <h1>Марсианские крестики-нолики</h1>
+    <div class="subtitle">Экспансия сектора • Выжженная земля • Без ничьих</div>
+  </header>
+
+  <div class="controls-panel">
+    <div class="btn-group" id="modeGroup">
+      <button class="btn-tab active" data-mode="bot">Против ИИ</button>
+      <button class="btn-tab" data-mode="pvp">На двоих</button>
+    </div>
+    <div class="btn-group" id="diffGroup">
+      <button class="btn-tab" data-diff="easy">Новичок</button>
+      <button class="btn-tab active" data-diff="hard">Хардкор</button>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <div class="turn-indicator" id="turnIndicator">
+      Ход: <span class="badge-x">✕ (Вы)</span>
+    </div>
+    <div class="expansion-info" id="expansionInfo">
+      Сектор: <b>3×3</b> (линия: 3)<br>
+      След. первый ход: <b>○</b>
+    </div>
+  </div>
+
+  <div class="board-wrapper">
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="action-panel">
+    <button class="burn-btn" id="burnBtn">
+      ☄️ Выжечь фигуру врага (1 заряд на этап)
+    </button>
+    <div class="bottom-actions">
+      <button class="sec-btn" id="restartBtn">🔄 Новая партия</button>
+      <button class="sec-btn share-btn" id="shareBtn">🚀 Вызвать друга</button>
+    </div>
+  </div>
+
+  <details class="rules-box">
+    <summary>Правила марсианской экспансии</summary>
+    <ul>
+      <li><b>Цель:</b> собрать 3 в ряд (или 4 в ряд, когда сектор вырастет до 5×5 и больше).</li>
+      <li><b>Экспансия вместо ничьей:</b> если свободных клеток не осталось, карта расширяется (+1 ряд и +1 столбец), а все фигуры остаются на месте.</li>
+      <li><b>Перехват инициативы:</b> на каждом новом расширении первым ходит тот, кто ходил вторым на прошлом этапе.</li>
+      <li><b>Выжженная земля:</b> 1 раз за этап можно сжечь любую фигуру соперника. Клетка превращается в кратер и блокируется <b>навсегда</b>.</li>
+    </ul>
+  </details>
+
+  <script>
+    const botUsername = 'mars_xo_game_bot'; 
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function haptic(type = 'light') {
+      if (tg?.HapticFeedback) {
+        if (type === 'error' || type === 'success' || type === 'warning') {
+          tg.HapticFeedback.notificationOccurred(type);
+        } else {
+          tg.HapticFeedback.impactOccurred(type);
+        }
+      }
+    }
+
+    let size = 3;
+    let board = [];
+    let currentTurn = 'X';
+    let phaseStarter = 'X';
+    let burnCharges = { X: 1, O: 1 };
+    let burnMode = false;
+    let gameOver = false;
+    let gameMode = 'bot';
+    let botDifficulty = 'hard';
+    let winCells = [];
+
+    const boardEl = document.getElementById('board');
+    const turnEl = document.getElementById('turnIndicator');
+    const expEl = document.getElementById('expansionInfo');
+    const burnBtn = document.getElementById('burnBtn');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
