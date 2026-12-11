@@ -85,18 +85,28 @@ html
   </details>
   <script>
     const botUsername = 'mars_xo_game_bot'; // Впишите юзернейм бота без @
-    const tg = window.Telegram?.WebApp;
+    const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    function haptic(type = 'light') {
-      if (!tg?.HapticFeedback) return;
-      if (['error', 'success', 'warning'].includes(type)) tg.HapticFeedback.notificationOccurred(type);
-      else tg.HapticFeedback.impactOccurred(type);
+    function haptic(type) {
+      if (!tg || !tg.HapticFeedback) return;
+      if (type === 'error' || type === 'success' || type === 'warning') {
+        tg.HapticFeedback.notificationOccurred(type);
+      } else {
+        tg.HapticFeedback.impactOccurred(type || 'light');
+      }
     }
 
-    let size = 3, board = [], currentTurn = 'X', phaseStarter = 'X';
-    let burnCharges = { X: 1, O: 1 }, burnMode = false, gameOver = false;
-    let gameMode = 'bot', botDifficulty = 'hard', winCells = [];
+    let size = 3;
+    let board = new Array();
+    let currentTurn = 'X';
+    let phaseStarter = 'X';
+    let burnCharges = { X: 1, O: 1 };
+    let burnMode = false;
+    let gameOver = false;
+    let gameMode = 'bot';
+    let botDifficulty = 'hard';
+    let winCells = new Array();
 
     const boardEl = document.getElementById('board');
     const turnEl = document.getElementById('turnIndicator');
@@ -110,7 +120,9 @@ html
       setTimeout(() => toastEl.classList.remove('show'), 1800);
     }
 
-    const getWinLength = () => (size >= 5 ? 4 : 3);
+    function getWinLength() {
+      return size >= 5 ? 4 : 3;
+    }
 
     function initGame() {
       size = 3;
@@ -120,7 +132,7 @@ html
       burnCharges = { X: 1, O: 1 };
       burnMode = false;
       gameOver = false;
-      winCells = [];
+      winCells = new Array();
       render();
     }
 
@@ -143,7 +155,7 @@ html
           else if (val === 'CRATER') { cell.textContent = '🌋'; cell.style.fontSize = `calc(${fontSize} * 0.75)`; cell.classList.add('scorched'); }
 
           if (burnMode && val === enemy && !gameOver) cell.classList.add('burn-target');
-          if (winCells.some(([wr, wc]) => wr === r && wc === c)) cell.classList.add('win-cell');
+          if (winCells.some(item => item.r === r && item.c === c)) cell.classList.add('win-cell');
 
           cell.onclick = () => handleCellClick(r, c);
           boardEl.appendChild(cell);
@@ -154,17 +166,17 @@ html
       expEl.innerHTML = `Сектор: <b>${size}×${size}</b> (линия: ${getWinLength()})<br>След. экспансия: <b>${nextStarter}</b>`;
 
       if (gameOver && winCells.length > 0) {
-        const [wr, wc] = winCells[0];
-        const winner = board[wr][wc];
+        const firstWin = winCells.at(0);
+        const winner = board[firstWin.r][firstWin.c];
         const wLabel = winner === 'X'
           ? (gameMode === 'bot' ? '✕ (Вы победили!)' : '✕ Победили!')
           : (gameMode === 'bot' ? '○ (ИИ победил)' : '○ Победили!');
         turnEl.innerHTML = `Итог: <span class="${winner === 'X' ? 'badge-x' : 'badge-o'}">${wLabel}</span>`;
       } else {
         const isBotTurn = gameMode === 'bot' && currentTurn === 'O';
-        const label = currentTurn === 'X'
-          ? (gameMode === 'bot' ? '✕ (Вы)' : '✕ (Игрок 1)')
 Используйте код с осторожностью.
+const label = currentTurn === 'X'
+? (gameMode === 'bot' ? '✕ (Вы)' : '✕ (Игрок 1)')
 : (gameMode === 'bot' ? '○ (ИИ думает...)' : '○ (Игрок 2)');
 turnEl.innerHTML = Ход: <span class="${currentTurn === 'X' ? 'badge-x' : 'badge-o'}">${label}</span>;
 const hasEnemy = board.some(row => row.includes(enemy));
@@ -185,7 +197,9 @@ burnCharges[currentTurn] = 0;
 burnMode = false;
 haptic('heavy');
 afterMove();
-} else haptic('error');
+} else {
+haptic('error');
+}
 return;
 }
 if (board[r][c] !== null) { haptic('error'); return; }
@@ -205,7 +219,9 @@ function expandBoard() {
 size += 1;
 const newBoard = Array.from({ length: size }, () => Array(size).fill(null));
 for (let r = 0; r < size - 1; r++) {
-for (let c = 0; c < size - 1; c++) newBoard[r][c] = board[r][c];
+for (let c = 0; c < size - 1; c++) {
+newBoard[r][c] = board[r][c];
+}
 }
 board = newBoard;
 phaseStarter = phaseStarter === 'X' ? 'O' : 'X';
@@ -217,19 +233,31 @@ showToast(Экспансия! Сектор ${size}×${size}. Начинает ${
 render();
 if (gameMode === 'bot' && currentTurn === 'O' && !gameOver) setTimeout(makeBotMove, 450);
 }
+function getDirections() {
+return Array.of(
+{ dr: 0, dc: 1 },
+{ dr: 1, dc: 0 },
+{ dr: 1, dc: 1 },
+{ dr: 1, dc: -1 }
+);
+}
 function checkWin() {
 const target = getWinLength();
-const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+const dirs = getDirections();
 for (let r = 0; r < size; r++) {
 for (let c = 0; c < size; c++) {
 const p = board[r][c];
 if (p !== 'X' && p !== 'O') continue;
-for (const [dr, dc] of dirs) {
-const cells = [[r, c]];
+for (const d of dirs) {
+const cells = Array.of({ r, c });
 for (let step = 1; step < target; step++) {
-const nr = r + dr * step, nc = c + dc * step;
-if (nr >= 0 && nr < size && nc >= 0 && nc < size && board[nr][nc] === p) cells.push([nr, nc]);
-else break;
+const nr = r + d.dr * step;
+const nc = c + d.dc * step;
+if (nr >= 0 && nr < size && nc >= 0 && nc < size && board[nr][nc] === p) {
+cells.push({ r: nr, c: nc });
+} else {
+break;
+}
 }
 if (cells.length === target) return cells;
 }
@@ -239,73 +267,84 @@ return null;
 }
 function makeBotMove() {
 if (gameOver) return;
-const empty = [], playerCells = [];
+const empty = new Array();
+const playerCells = new Array();
 for (let r = 0; r < size; r++) {
 for (let c = 0; c < size; c++) {
-if (board[r][c] === null) empty.push([r, c]);
-if (board[r][c] === 'X') playerCells.push([r, c]);
+if (board[r][c] === null) empty.push({ r, c });
+if (board[r][c] === 'X') playerCells.push({ r, c });
 }
 }
 if (!empty.length) return;
 if (botDifficulty === 'easy') {
-const [r, c] = empty[Math.floor(Math.random() * empty.length)];
-board[r][c] = 'O'; afterMove(); return;
+const pick = empty.at(Math.floor(Math.random() * empty.length));
+board[pick.r][pick.c] = 'O';
+afterMove();
+return;
 }
-for (const [r, c] of empty) {
-board[r][c] = 'O';
+for (const cell of empty) {
+board[cell.r][cell.c] = 'O';
 if (checkWin()) { afterMove(); return; }
-board[r][c] = null;
+board[cell.r][cell.c] = null;
 }
-const threats = [];
-for (const [r, c] of empty) {
-board[r][c] = 'X';
-if (checkWin()) threats.push([r, c]);
-board[r][c] = null;
+const threats = new Array();
+for (const cell of empty) {
+board[cell.r][cell.c] = 'X';
+if (checkWin()) threats.push(cell);
+board[cell.r][cell.c] = null;
 }
 if (threats.length >= 2 && burnCharges.O > 0 && playerCells.length > 0) {
-let bestBurn = null, minThreats = threats.length;
-for (const [pr, pc] of playerCells) {
-board[pr][pc] = 'CRATER';
+let bestBurn = null;
+let minThreats = threats.length;
+for (const pCell of playerCells) {
+board[pCell.r][pCell.c] = 'CRATER';
 let rem = 0;
-for (const [er, ec] of empty) {
-board[er][ec] = 'X';
+for (const eCell of empty) {
+board[eCell.r][eCell.c] = 'X';
 if (checkWin()) rem++;
-board[er][ec] = null;
+board[eCell.r][eCell.c] = null;
 }
-board[pr][pc] = 'X';
-if (rem < minThreats) { minThreats = rem; bestBurn = [pr, pc]; }
+board[pCell.r][pCell.c] = 'X';
+if (rem < minThreats) { minThreats = rem; bestBurn = pCell; }
 }
 if (bestBurn) {
-board[bestBurn[0]][bestBurn[1]] = 'CRATER';
+board[bestBurn.r][bestBurn.c] = 'CRATER';
 burnCharges.O = 0;
 showToast('ИИ применил выжженную землю!');
-afterMove(); return;
+afterMove();
+return;
 }
 }
 if (threats.length > 0) {
-const [r, c] = threats[0];
-board[r][c] = 'O'; afterMove(); return;
+const block = threats.at(0);
+board[block.r][block.c] = 'O';
+afterMove();
+return;
 }
-let bestScore = -Infinity, bestMove = empty[0];
-for (const [r, c] of empty) {
-let score = -(Math.abs(r - (size - 1) / 2) + Math.abs(c - (size - 1) / 2)) * 1.5;
-if (r === size - 1 || c === size - 1) score += 2.5;
-if (r === size - 1 && c === size - 1) score += 2.0;
-score += evalCell(r, c, 'O') * 2.2 + evalCell(r, c, 'X') * 1.4;
-if (score > bestScore) { bestScore = score; bestMove = [r, c]; }
+let bestScore = -Infinity;
+let bestMove = empty.at(0);
+for (const cell of empty) {
+let score = -(Math.abs(cell.r - (size - 1) / 2) + Math.abs(cell.c - (size - 1) / 2)) * 1.5;
+if (cell.r === size - 1 || cell.c === size - 1) score += 2.5;
+if (cell.r === size - 1 && cell.c === size - 1) score += 2.0;
+score += evalCell(cell.r, cell.c, 'O') * 2.2 + evalCell(cell.r, cell.c, 'X') * 1.4;
+if (score > bestScore) { bestScore = score; bestMove = cell; }
 }
-board[bestMove[0]][bestMove[1]] = 'O';
+board[bestMove.r][bestMove.c] = 'O';
 afterMove();
 }
 function evalCell(r, c, player) {
 const target = getWinLength();
-const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+const dirs = getDirections();
+const signs = Array.of(1, -1);
 let total = 0;
-for (const [dr, dc] of dirs) {
-let count = 1, open = 0;
-for (const sign of [1, -1]) {
+for (const d of dirs) {
+let count = 1;
+let open = 0;
+for (const sign of signs) {
 for (let step = 1; step < target; step++) {
-const nr = r + dr * step * sign, nc = c + dc * step * sign;
+const nr = r + d.dr * step * sign;
+const nc = c + d.dc * step * sign;
 if (nr < 0 || nr >= size || nc < 0 || nc >= size) break;
 if (board[nr][nc] === player) count++;
 else if (board[nr][nc] === null) { open++; break; }
@@ -342,3 +381,4 @@ initGame();
 };
 });
 initGame();
+
