@@ -18,6 +18,7 @@
       --plasma-x-glow: rgba(255, 78, 42, 0.65);
       --energy-o: #00f0ff;
       --energy-o-glow: rgba(0, 240, 255, 0.65);
+      --crater-core: #060408;
       --crater-rim: #702918;
       --text-main: #f0e8ff;
       --text-dim: #8e7ca6;
@@ -47,7 +48,7 @@
 
     header {
       text-align: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       width: 100%;
       max-width: 440px;
     }
@@ -57,7 +58,7 @@
       letter-spacing: 6px;
       color: var(--alien-gold);
       opacity: 0.7;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     h1 {
@@ -129,7 +130,7 @@
       background: #00a8b5;
       color: #07050a;
       border: none;
-      padding: 5px 10px;
+      padding: 4px 10px;
       font-weight: 800;
       font-size: 0.72rem;
       text-transform: uppercase;
@@ -333,7 +334,7 @@
       max-width: 440px;
       background: var(--monolith-bg);
       padding: 10px 14px;
-      font-size: 0.74rem;
+      font-size: 0.78rem;
       color: var(--text-dim);
       line-height: 1.45;
       border: 1px solid var(--cell-border);
@@ -353,7 +354,7 @@
     }
 
     .rules-box li {
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .toast {
@@ -381,7 +382,7 @@
   </style>
 </head>
 <body>
-  <div id="toast" class="toast">Экспансия монолита!</div>
+  <div id="toast" class="toast">Поле расширено!</div>
 
   <header>
     <div class="alien-glyphs">◈ ⟁ ⌖ ⏣ ⌖ ⟁ ◈</div>
@@ -395,19 +396,19 @@
       <button class="btn-tab" data-mode="online">Онлайн-дуэль</button>
     </div>
     <div class="btn-group" id="diffGroup">
-      <button class="btn-tab" data-diff="easy">Адепт</button>
-      <button class="btn-tab active" data-diff="hard">Архонт</button>
+      <button class="btn-tab" data-diff="easy">Новичок</button>
+      <button class="btn-tab active" data-diff="hard">Хардкор</button>
     </div>
   </div>
 
   <div class="online-banner" id="onlineBanner">
-    <span id="onlineRoleText">Сектор готов • Вы играете за ✕</span>
+    <span id="onlineRoleText">Комната готова • Вы играете за ✕</span>
     <button class="copy-room-btn" id="inviteOnlineBtn">Пригласить</button>
   </div>
 
   <div class="status-bar">
     <div class="turn-indicator" id="turnIndicator">Ход: <span class="badge-x">✕ (Вы)</span></div>
-    <div class="expansion-info" id="expansionInfo">Сектор: <b>3×3</b> (линия: <b>3</b>)<br>След. цикл: <b>○</b></div>
+    <div class="expansion-info" id="expansionInfo">Поле: <b>3×3</b> (линия: <b>3</b>)<br>След. старт: <b>○</b></div>
   </div>
 
   <div class="board-wrapper">
@@ -415,20 +416,20 @@
   </div>
 
   <div class="action-panel">
-    <button class="burn-btn" id="burnBtn">☄️ Орбитальный удар (Зарядов: 1)</button>
+    <button class="burn-btn" id="burnBtn">☄️ Сжечь фигуру врага (Зарядов: 1)</button>
     <div class="bottom-actions">
-      <button class="sec-btn" id="restartBtn">↻ Перезапуск</button>
+      <button class="sec-btn" id="restartBtn">↻ Заново</button>
       <button class="sec-btn share-btn" id="shareBtn">⚡ Вызвать друга</button>
     </div>
   </div>
 
   <details class="rules-box">
-    <summary>Кодекс древней игры</summary>
+    <summary>Как играть (Правила)</summary>
     <ul>
-      <li><b>Условие победы:</b> на полях <b>3×3</b> и <b>4×4</b> (после первой экспансии) нужно собрать <b>3 руны в ряд</b>. Начиная со второй экспансии (<b>5×5</b> и больше) для победы требуется <b>5 рун в ряд</b>.</li>
-      <li><b>Экспансия поля:</b> при полном заполнении всех ячеек монолит расширяется (+1 ряд и +1 столбец), а установленные руны остаются на месте.</li>
-      <li><b>Перехват инициативы:</b> каждый новый цикл расширения открывает тот, кто ходил вторым на прошлом этапе.</li>
-      <li><b>Выжженная земля:</b> 1 раз за цикл можно активировать орбитальный удар и испепелить любую руну врага. Ячейка превращается в кратер <b>навсегда</b>.</li>
+      <li><b>Как победить:</b> в начале на поле 3×3 нужно собрать <b>3 в ряд</b>. Если поле расширится до 4×4 и больше — для победы нужно собрать <b>5 в ряд</b>.</li>
+      <li><b>Нет ничьих:</b> когда свободных клеток не остаётся, карта расширяется (+1 ряд и +1 столбец), а все старые фигуры остаются на месте.</li>
+      <li><b>Смена первого хода:</b> каждый новый этап расширения первым начинает тот, кто ходил вторым на прошлом этапе.</li>
+      <li><b>Выжженная земля:</b> 1 раз за каждый размер поля можно нажать кнопку «Сжечь фигуру врага» и убрать любую фигуру соперника. Эта клетка сгорает и блокируется <b>до конца игры</b>.</li>
     </ul>
   </details>
 
@@ -436,11 +437,10 @@
     // =========================================================================
     // НАСТРОЙКИ TELEGRAM И FIREBASE
     // =========================================================================
-    const botUsername = 'mars_xo_game_bot';
+    const botAppLink = 'mars_xo_game_bot'; // Если создавали короткое имя в /newapp, впишите 'mars_xo_game_bot/имя'
 
-    // Вставьте сюда ссылку на вашу Realtime Database из Firebase (например: "https://mars-xo-default-rtdb.europe-west1.firebasedatabase.app")
     const firebaseConfig = {
-      databaseURL: "ВСТАВЬТЕ_СЮДА_URL_ВАШЕЙ_БАЗЫ_FIREBASE"
+      databaseURL: "https://mars-xo-game-default-rtdb.europe-west1.firebasedatabase.app/" // Например: "https://mars-xo-default-rtdb.europe-west1.firebasedatabase.app"
     };
     // =========================================================================
 
@@ -516,12 +516,11 @@
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add('show');
-      setTimeout(() => toastEl.classList.remove('show'), 2500);
+      setTimeout(() => toastEl.classList.remove('show'), 2400);
     }
 
-    // 3x3 и 4x4 (первая экспансия) -> 3 в ряд; с 5x5 (вторая экспансия) -> 5 в ряд
     function getWinLength() {
-      return size <= 4 ? 3 : 5;
+      return size === 3 ? 3 : 5;
     }
 
     function checkStartParam() {
@@ -559,7 +558,7 @@
 
     function startOnlineHost() {
       if (!isFirebaseReady) {
-        showToast('Вставьте databaseURL Firebase в код!');
+        showToast('Сначала вставьте ссылку Firebase в файл!');
         setModeUI('bot');
         gameMode = 'bot';
         initGame();
@@ -582,17 +581,17 @@
       winCells = [];
 
       roomRef = db.ref('rooms/' + roomId);
-      syncToFirebase();
+      syncToFirebase('Комната создана');
 
       listenToRoom();
       onlineBanner.classList.add('show');
-      onlineRoleText.textContent = `Сектор #${roomId} • Вы играете за ✕`;
+      onlineRoleText.textContent = `Комната #${roomId} • Вы играете за ✕`;
       render();
     }
 
     function joinOnlineRoom(targetRoomId) {
       if (!isFirebaseReady) {
-        showToast('Ошибка: Firebase не настроен в коде');
+        showToast('Ошибка: база Firebase не подключена');
         initGame();
         return;
       }
@@ -608,10 +607,10 @@
 
       onlineBanner.classList.add('show');
       onlineRoleText.textContent = `Дуэль #${roomId} • Вы играете за ○`;
-      showToast('Вы подключились к дуэли за ○!');
+      showToast('Вы вошли в игру! Ваш знак: ○');
     }
 
-    function syncToFirebase() {
+    function syncToFirebase(lastEventText) {
       if (!roomRef) return;
       roomRef.set({
         size: size,
@@ -620,7 +619,8 @@
         phaseStarter: phaseStarter,
         burnCharges: burnCharges,
         gameOver: gameOver,
-        winCells: JSON.stringify(winCells)
+        winCells: JSON.stringify(winCells),
+        event: lastEventText || ''
       });
     }
 
@@ -682,7 +682,7 @@
       }
 
       const nextStarter = phaseStarter === 'X' ? '○' : '✕';
-      expEl.innerHTML = `Сектор: <b>${size}×${size}</b> (линия: <b>${getWinLength()}</b>)<br>След. цикл: <b>${nextStarter}</b>`;
+      expEl.innerHTML = `Поле: <b>${size}×${size}</b> (линия: <b>${getWinLength()}</b>)<br>След. старт: <b>${nextStarter}</b>`;
 
       if (gameOver && winCells.length > 0) {
         const firstWin = winCells[0];
@@ -703,11 +703,11 @@
 
         if (gameMode === 'online') {
           const isMyTurn = currentTurn === myOnlineSymbol;
-          label = isMyTurn ? `${currentTurn} (Ваш ход!)` : `${currentTurn} (Ждём соперника...)`;
+          label = isMyTurn ? `${currentTurn} (Ваш ход!)` : `${currentTurn} (Ждём друга...)`;
           canAct = isMyTurn;
         } else if (gameMode === 'bot') {
           const isBotTurn = currentTurn === 'O';
-          label = isBotTurn ? '○ (ИИ мыслит...)' : '✕ (Ваш ход)';
+          label = isBotTurn ? '○ (ИИ думает...)' : '✕ (Ваш ход)';
           canAct = !isBotTurn;
         } else {
           label = currentTurn === 'X' ? '✕ (Игрок 1)' : '○ (Игрок 2)';
@@ -721,8 +721,8 @@
         burnBtn.disabled = !canBurn;
         burnBtn.classList.toggle('active', burnMode);
         burnBtn.textContent = burnMode
-          ? '🎯 Укажите руну врага для удара (Отмена)'
-          : `☄️ Орбитальный удар (Зарядов: ${burnCharges[currentTurn]})`;
+          ? '🎯 Нажмите на фигуру врага (Отмена)'
+          : `☄️ Сжечь фигуру врага (Зарядов: ${burnCharges[currentTurn]})`;
       }
     }
 
@@ -743,11 +743,11 @@
           burnCharges[currentTurn] = 0;
           burnMode = false;
           haptic('heavy');
-          showToast('Руна испепелена! Образовался кратер');
+          showToast('Клетка сожжена навсегда!');
           afterMove();
         } else {
           haptic('error');
-          showToast('Выберите ячейку с руной противника!');
+          showToast('Нажмите на фигуру противника!');
         }
         return;
       }
@@ -769,7 +769,7 @@
         gameOver = true;
         burnMode = false;
         haptic('success');
-        if (gameMode === 'online') syncToFirebase();
+        if (gameMode === 'online') syncToFirebase('Победа');
         render();
         return;
       }
@@ -780,7 +780,7 @@
       }
 
       currentTurn = currentTurn === 'X' ? 'O' : 'X';
-      if (gameMode === 'online') syncToFirebase();
+      if (gameMode === 'online') syncToFirebase('Ход');
       render();
 
       if (gameMode === 'bot' && currentTurn === 'O' && !gameOver) {
@@ -802,8 +802,8 @@
       burnCharges = { X: 1, O: 1 };
       burnMode = false;
       haptic('warning');
-      showToast(`Экспансия ${size}×${size}! Цель: ${getWinLength()} в ряд`);
-      if (gameMode === 'online') syncToFirebase();
+      showToast(`Поле ${size}×${size}! Цель: ${getWinLength()} в ряд`);
+      if (gameMode === 'online') syncToFirebase('Экспансия');
       render();
 
       if (gameMode === 'bot' && currentTurn === 'O' && !gameOver) {
@@ -896,7 +896,7 @@
         if (bestBurn) {
           board[bestBurn.r][bestBurn.c] = 'CRATER';
           burnCharges.O = 0;
-          showToast('ИИ нанёс орбитальный удар!');
+          showToast('ИИ сжёг вашу клетку!');
           afterMove();
           return;
         }
@@ -958,12 +958,12 @@
     }
 
     function sendChallengeLink() {
-      let targetUrl = `https://t.me/${botUsername}`;
-      let shareText = 'Попробуй обыграть меня в «Марсианские крестики-нолики»! Древняя игра с экспансией монолита и орбитальными ударами ☄️';
+      let targetUrl = `https://t.me/${botAppLink}`;
+      let shareText = 'Попробуй обыграть меня в «Марсианские крестики-нолики»! Поле растёт при ничьей, а клетки можно сжигать навсегда ☄️';
 
       if (gameMode === 'online' && roomId) {
-        targetUrl = `https://t.me/${botUsername}?startapp=room_${roomId}`;
-        shareText = `Вызываю тебя на онлайн-дуэль в «Марсианские крестики-нолики»! Жми, чтобы войти в сектор #${roomId} ☄️`;
+        targetUrl = `https://t.me/${botAppLink}?startapp=room_${roomId}`;
+        shareText = `Вызываю тебя на онлайн-дуэль в «Марсианские крестики-нолики»! Жми, чтобы зайти в игру #${roomId} ☄️`;
       }
 
       const link = `https://t.me/share/url?url=${encodeURIComponent(targetUrl)}&text=${encodeURIComponent(shareText)}`;
@@ -997,9 +997,9 @@
           burnMode = false;
           gameOver = false;
           winCells = [];
-          syncToFirebase();
+          syncToFirebase('Рестарт');
         } else {
-          showToast('Перезапустить дуэль может только создатель (✕)');
+          showToast('Начать заново может только создатель комнаты (✕)');
         }
       } else {
         initGame();
