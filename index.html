@@ -3,28 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Марсианские крестики-нолики | Martian Tic-Tac-Toe</title>
+  <title>Марсианские крестики-нолики</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap');
-
     :root {
-      --bg-deep: #06040a;
-      --monolith: #120d1d;
-      --monolith-light: #1c142c;
-      --cell-bg: #161024;
-      --cell-border: #2e2249;
-      --x-core: #ff5722;
-      --x-glow: rgba(255, 87, 34, 0.75);
-      --o-core: #00e5ff;
-      --o-glow: rgba(0, 229, 255, 0.75);
-      --alien-purple: #b388ff;
-      --alien-accent: #7c4dff;
-      --crater-bg: #07040a;
-      --txt: #f3edff;
-      --muted: #8b7ba8;
+      --bg-void: #07050a;
+      --monolith-bg: #120d18;
+      --cell-bg: #1b1424;
+      --cell-border: #362747;
+      --alien-gold: #e5b869;
+      --plasma-x: #ff4e2a;
+      --plasma-x-glow: rgba(255, 78, 42, 0.65);
+      --energy-o: #00f0ff;
+      --energy-o-glow: rgba(0, 240, 255, 0.65);
+      --crater-core: #060408;
+      --crater-rim: #702918;
+      --text-main: #f0e8ff;
+      --text-dim: #8e7ca6;
     }
 
     * {
@@ -32,204 +29,167 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      background-color: var(--bg-deep);
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(124, 77, 255, 0.22) 0%, transparent 55%),
-        radial-gradient(circle at 15% 85%, rgba(255, 87, 34, 0.12) 0%, transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(0, 229, 255, 0.12) 0%, transparent 45%),
-        linear-gradient(rgba(124, 77, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(124, 77, 255, 0.04) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
-      color: var(--txt);
-      font-family: 'Rajdhani', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-void);
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(112, 41, 24, 0.25) 0%, transparent 60%),
+        radial-gradient(circle at 50% 100%, rgba(0, 240, 255, 0.08) 0%, transparent 50%);
+      color: var(--text-main);
       display: flex;
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
-      padding: 14px;
+      padding: 12px;
       overflow-x: hidden;
     }
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    header {
+      text-align: center;
+      margin-bottom: 10px;
       width: 100%;
-      max-width: 430px;
-      margin-bottom: 12px;
-      gap: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(179, 136, 255, 0.2);
+      max-width: 440px;
+    }
+
+    .alien-glyphs {
+      font-size: 0.7rem;
+      letter-spacing: 6px;
+      color: var(--alien-gold);
+      opacity: 0.7;
+      margin-bottom: 2px;
     }
 
     h1 {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 1.05rem;
+      font-size: 1.25rem;
       font-weight: 900;
-      letter-spacing: 1.5px;
-      background: linear-gradient(90deg, #ff7043, #e040fb, #00e5ff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+      color: var(--alien-gold);
       text-transform: uppercase;
-      filter: drop-shadow(0 0 10px rgba(224, 64, 251, 0.35));
+      text-shadow: 0 0 18px rgba(229, 184, 105, 0.45);
     }
 
-    .lang-btn {
-      background: linear-gradient(135deg, #1f1633, #120d1d);
-      border: 1px solid var(--alien-accent);
-      color: var(--o-core);
-      font-family: 'Orbitron', sans-serif;
-      padding: 5px 10px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 1px;
-      cursor: pointer;
-      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
-      box-shadow: 0 0 10px rgba(124, 77, 255, 0.25);
-      transition: 0.2s;
-    }
-
-    .lang-btn:active { transform: scale(0.94); }
-
-    .tabs {
+    .controls-panel {
       display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
       flex-wrap: wrap;
+      gap: 6px;
       justify-content: center;
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
+      margin-bottom: 10px;
     }
 
-    .tab {
-      background: var(--monolith);
+    .btn-group {
+      display: flex;
+      background: var(--monolith-bg);
+      padding: 3px;
       border: 1px solid var(--cell-border);
-      color: var(--muted);
-      padding: 7px 12px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      cursor: pointer;
       clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+
+    .btn-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      padding: 6px 10px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      cursor: pointer;
       transition: all 0.2s;
     }
 
-    .tab.active {
-      background: linear-gradient(135deg, #651fff, #aa00ff);
-      color: #fff;
-      border-color: #ea80fc;
-      box-shadow: 0 0 16px rgba(170, 0, 255, 0.55);
+    .btn-tab.active {
+      background: linear-gradient(135deg, #4a2c18, #2e1810);
+      color: var(--alien-gold);
+      box-shadow: inset 0 0 8px rgba(229, 184, 105, 0.4);
     }
 
-    .lobby {
+    .online-banner {
       display: none;
-      flex-direction: column;
-      gap: 8px;
       width: 100%;
-      max-width: 430px;
-      background: linear-gradient(180deg, var(--monolith-light), var(--monolith));
-      border: 1px solid var(--alien-accent);
-      padding: 10px 14px;
+      max-width: 440px;
+      background: linear-gradient(90deg, #102a38, #19455c);
+      border: 1px solid #00a8b5;
+      padding: 8px 12px;
       margin-bottom: 10px;
-      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-      box-shadow: inset 0 0 15px rgba(124, 77, 255, 0.15);
-    }
-
-    .lobby-row {
-      display: flex;
+      font-size: 0.78rem;
+      color: #c7f9ff;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
     }
 
-    .room-badge {
-      background: #0a0712;
-      border: 1px dashed var(--o-core);
-      padding: 3px 10px;
-      font-family: 'Orbitron', monospace;
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: var(--o-core);
-      letter-spacing: 2px;
-      cursor: pointer;
-      text-shadow: 0 0 8px var(--o-glow);
+    .online-banner.show {
+      display: flex;
     }
 
-    .join-box { display: flex; gap: 6px; flex: 1; justify-content: flex-end; }
-
-    .code-input {
-      width: 82px;
-      background: #08050e;
-      border: 1px solid var(--cell-border);
-      color: #fff;
-      padding: 5px 8px;
-      font-family: 'Orbitron', monospace;
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      text-align: center;
-      outline: none;
-    }
-
-    .code-input:focus { border-color: var(--o-core); box-shadow: 0 0 8px rgba(0, 229, 255, 0.3); }
-
-    .join-btn {
-      background: linear-gradient(135deg, #00b8d4, #00838f);
+    .copy-room-btn {
+      background: #00a8b5;
+      color: #07050a;
       border: none;
-      color: #fff;
-      padding: 5px 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
+      padding: 4px 10px;
+      font-weight: 800;
+      font-size: 0.72rem;
+      text-transform: uppercase;
       cursor: pointer;
-      clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+      border-radius: 4px;
     }
 
-    .bar {
-      background: linear-gradient(90deg, rgba(28, 20, 44, 0.95), rgba(18, 13, 29, 0.95));
-      border: 1px solid rgba(179, 136, 255, 0.3);
+    .status-bar {
+      background: var(--monolith-bg);
+      border: 1px solid var(--cell-border);
       padding: 10px 14px;
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
-      font-size: 0.9rem;
-      font-weight: 700;
+      font-size: 0.82rem;
       clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
     }
 
-    .monolith-frame {
-      position: relative;
+    .turn-indicator {
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-x { color: var(--plasma-x); text-shadow: 0 0 10px var(--plasma-x-glow); }
+    .badge-o { color: var(--energy-o); text-shadow: 0 0 10px var(--energy-o-glow); }
+
+    .expansion-info {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-align: right;
+      line-height: 1.35;
+    }
+
+    .expansion-info b {
+      color: var(--alien-gold);
+    }
+
+    .board-wrapper {
       width: 100%;
-      max-width: 430px;
+      max-width: 420px;
       aspect-ratio: 1 / 1;
-      padding: 12px;
-      margin-bottom: 14px;
-      background: linear-gradient(145deg, #211736, #0d0917);
-      border: 2px solid #4a3575;
-      clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
-      box-shadow:
-        0 0 35px rgba(124, 77, 255, 0.25),
-        inset 0 0 25px rgba(0, 0, 0, 0.85);
-    }
-
-    .monolith-frame::before {
-      content: "◈ ⟡ ◈";
-      position: absolute;
-      top: 1px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 0.55rem;
-      letter-spacing: 6px;
-      color: rgba(179, 136, 255, 0.45);
-      pointer-events: none;
+      background: var(--monolith-bg);
+      border: 2px solid #4d3666;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      position: relative;
+      box-shadow: 
+        0 0 25px rgba(0, 0, 0, 0.9),
+        inset 0 0 20px rgba(77, 54, 102, 0.25);
+      clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
     }
 
     .board {
@@ -237,713 +197,843 @@
       width: 100%;
       height: 100%;
       gap: 6px;
-      background: rgba(8, 5, 14, 0.75);
-      padding: 6px;
-      border: 1px solid rgba(124, 77, 255, 0.25);
     }
 
     .cell {
-      position: relative;
-      background: radial-gradient(circle at center, #201736 0%, #130d21 100%);
-      border: 1px solid #352754;
-      border-radius: 6px;
+      background: var(--cell-bg);
+      border: 1px solid var(--cell-border);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      padding: 8%;
-      transition: transform 0.14s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
-      overflow: hidden;
+      user-select: none;
+      position: relative;
+      padding: 12%;
+      transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
     }
 
-    .cell:hover:not(.crater) {
-      border-color: #7c4dff;
-      box-shadow: inset 0 0 12px rgba(124, 77, 255, 0.35);
+    .cell:active {
+      transform: scale(0.95);
     }
-
-    .cell:active { transform: scale(0.92); }
 
     .cell svg {
       width: 100%;
       height: 100%;
       display: block;
-      animation: runeAppear 0.24s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      overflow: visible;
     }
 
-    @keyframes runeAppear {
-      0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    .symbol-x {
+      stroke: var(--plasma-x);
+      filter: drop-shadow(0 0 6px var(--plasma-x-glow));
+      animation: popIn 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
-    .cell.crater {
-      background: radial-gradient(circle at center, #1c0b08 0%, #050307 80%);
-      border: 1px dashed #6d2c1d;
+    .symbol-o {
+      stroke: var(--energy-o);
+      filter: drop-shadow(0 0 6px var(--energy-o-glow));
+      animation: popIn 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .cell.scorched {
+      background: radial-gradient(circle, #050307 35%, #240d09 85%, #4a1a10 100%);
+      border: 1px solid var(--crater-rim);
+      box-shadow: inset 0 0 12px #000;
       cursor: not-allowed;
-      box-shadow: inset 0 0 18px rgba(255, 87, 34, 0.35);
+      padding: 14%;
     }
 
-    .cell.target {
-      border: 2px solid #ff9800;
-      animation: targetPulse 0.9s infinite alternate;
+    .cell.burn-target {
+      border: 2px solid #ffae00;
+      background: rgba(255, 174, 0, 0.12);
+      animation: targetLock 0.8s infinite alternate;
     }
 
-    @keyframes targetPulse {
-      from { box-shadow: inset 0 0 8px rgba(255, 152, 0, 0.4), 0 0 6px rgba(255, 152, 0, 0.4); }
-      to { box-shadow: inset 0 0 20px rgba(255, 87, 34, 0.9), 0 0 14px rgba(255, 152, 0, 0.8); }
+    @keyframes targetLock {
+      from { box-shadow: inset 0 0 5px rgba(255, 174, 0, 0.3); }
+      to { box-shadow: inset 0 0 18px rgba(255, 174, 0, 0.9); }
     }
 
-    .cell.win {
-      background: radial-gradient(circle at center, rgba(224, 64, 251, 0.4), rgba(124, 77, 255, 0.2));
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 18px rgba(224, 64, 251, 0.8), inset 0 0 15px rgba(255, 255, 255, 0.5);
+    .cell.win-cell {
+      background: rgba(229, 184, 105, 0.18);
+      border: 2px solid var(--alien-gold);
+      box-shadow: inset 0 0 15px rgba(229, 184, 105, 0.5);
     }
 
-    .btn {
+    .action-panel {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .burn-btn {
+      width: 100%;
       padding: 13px;
-      border: 1px solid #ff6d00;
-      background: linear-gradient(135deg, #33160c, #1a0a05);
-      color: #ffab40;
-      font-family: 'Orbitron', sans-serif;
+      border: 1px solid #ff9d00;
+      background: linear-gradient(90deg, #2b130a 0%, #4a1e0d 50%, #2b130a 100%);
+      color: #ffbe55;
       font-weight: 800;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       letter-spacing: 0.8px;
+      text-transform: uppercase;
       cursor: pointer;
-      margin-bottom: 10px;
-      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-      box-shadow: 0 0 15px rgba(255, 109, 0, 0.2);
       transition: all 0.2s;
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
     }
 
-    .btn.active {
-      background: linear-gradient(135deg, #ff9100, #ff3d00);
-      color: #08050d;
-      border-color: #fff;
-      box-shadow: 0 0 22px rgba(255, 109, 0, 0.75);
+    .burn-btn.active {
+      background: #ff9d00;
+      color: #07050a;
+      box-shadow: 0 0 20px rgba(255, 157, 0, 0.6);
     }
 
-    .btn:disabled {
+    .burn-btn:disabled {
       opacity: 0.32;
       border-color: var(--cell-border);
-      color: var(--muted);
+      background: var(--monolith-bg);
+      color: var(--text-dim);
       cursor: not-allowed;
       box-shadow: none;
     }
 
-    .grid2 {
+    .bottom-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      width: 100%;
-      max-width: 430px;
-      margin-bottom: 12px;
+      gap: 8px;
     }
 
-    .sbtn {
+    .sec-btn {
       padding: 11px;
       border: 1px solid var(--cell-border);
-      background: linear-gradient(135deg, #1b132b, #110c1c);
-      color: var(--txt);
+      background: var(--monolith-bg);
+      color: var(--text-main);
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       letter-spacing: 0.5px;
+      text-transform: uppercase;
       cursor: pointer;
       clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-      transition: 0.2s;
     }
 
-    .sbtn:active { transform: scale(0.96); }
-
-    .share {
-      background: linear-gradient(135deg, #006064, #01579b);
-      border-color: #00e5ff;
-      color: #e0f7fa;
-      box-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
+    .share-btn {
+      background: linear-gradient(135deg, #102a38, #19455c);
+      border-color: #00a8b5;
+      color: #a8f9ff;
     }
 
-    .rules {
+    .rules-box {
+      margin-top: 10px;
       width: 100%;
-      max-width: 430px;
-      background: rgba(18, 13, 29, 0.9);
-      border: 1px solid var(--cell-border);
+      max-width: 440px;
+      background: var(--monolith-bg);
       padding: 10px 14px;
-      font-size: 0.82rem;
-      color: var(--muted);
+      font-size: 0.78rem;
+      color: var(--text-dim);
       line-height: 1.45;
-      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      border: 1px solid var(--cell-border);
     }
 
-    .rules summary {
+    .rules-box summary {
       font-weight: 700;
-      color: var(--alien-purple);
+      color: var(--alien-gold);
       cursor: pointer;
       letter-spacing: 0.5px;
+      text-transform: uppercase;
     }
 
-    .rules ul { margin-top: 8px; padding-left: 16px; }
-    .rules li { margin-bottom: 5px; }
-    .rules b { color: var(--txt); }
+    .rules-box ul {
+      margin-top: 8px;
+      padding-left: 16px;
+    }
+
+    .rules-box li {
+      margin-bottom: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      background: #2b130a;
+      border: 1px solid var(--alien-gold);
+      color: var(--alien-gold);
+      padding: 9px 18px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 100;
+      clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <h1 id="gameTitle">Марсианские крестики-нолики</h1>
-    <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
-  </div>
+  <div id="toast" class="toast">Поле расширено!</div>
 
-  <div class="tabs">
-    <button class="tab active" id="mBot" onclick="setMode('bot')">Против ИИ</button>
-    <button class="tab" id="mPvp" onclick="setMode('pvp')">На 1 экране</button>
-    <button class="tab" id="mOnline" onclick="setMode('online')">Онлайн-дуэль</button>
-    <button class="tab" id="dEasy" onclick="setDiff('easy')">Новичок</button>
-    <button class="tab active" id="dHard" onclick="setDiff('hard')">Хардкор</button>
-  </div>
+  <header>
+    <div class="alien-glyphs">◈ ⟁ ⌖ ⏣ ⌖ ⟁ ◈</div>
+    <h1>Марсианские крестики-нолики</h1>
+  </header>
 
-  <div class="lobby" id="onlineLobby">
-    <div class="lobby-row">
-      <span><span id="lblYourRoom">Ваша комната:</span> <span class="room-badge" id="roomCodeDisplay" onclick="copyCode()">----</span></span>
-      <span id="roleBadge" style="font-weight:700;color:#ff5722">Вы: ✕</span>
+  <div class="controls-panel">
+    <div class="btn-group" id="modeGroup">
+      <button class="btn-tab active" data-mode="bot">Против ИИ</button>
+      <button class="btn-tab" data-mode="pvp">На 1 экране</button>
+      <button class="btn-tab" data-mode="online">Онлайн-дуэль</button>
     </div>
-    <div class="lobby-row">
-      <span id="lblJoinFriend" style="color:var(--muted);font-size:0.78rem">Войти по коду:</span>
-      <div class="join-box">
-        <input type="text" id="joinInput" class="code-input" maxlength="4" placeholder="CODE">
-        <button class="join-btn" id="joinBtn" onclick="joinByInput()">Войти</button>
-      </div>
+    <div class="btn-group" id="diffGroup">
+      <button class="btn-tab" data-diff="easy">Новичок</button>
+      <button class="btn-tab active" data-diff="hard">Хардкор</button>
     </div>
   </div>
 
-  <div class="bar">
-    <div id="status">Ход: ✕</div>
-    <div id="info" style="text-align:right;font-size:0.78rem;color:var(--muted)">Сектор: 3×3</div>
+  <div class="online-banner" id="onlineBanner">
+    <span id="onlineRoleText">Комната готова • Вы играете за ✕</span>
+    <button class="copy-room-btn" id="inviteOnlineBtn">Пригласить</button>
   </div>
 
-  <div class="monolith-frame">
+  <div class="status-bar">
+    <div class="turn-indicator" id="turnIndicator">Ход: <span class="badge-x">✕ (Вы)</span></div>
+    <div class="expansion-info" id="expansionInfo">Поле: <b>3×3</b> (линия: <b>3</b>)<br>След. старт: <b>○</b></div>
+  </div>
+
+  <div class="board-wrapper">
     <div class="board" id="board"></div>
   </div>
 
-  <button class="btn" id="burnBtn" onclick="toggleBurn()">☄️ Выжечь фигуру врага (1 заряд)</button>
-
-  <div class="grid2">
-    <button class="sbtn" id="restartBtn" onclick="resetMatch()">🔄 Новая партия</button>
-    <button class="sbtn share" id="shareBtn" onclick="shareGame()">⚡ Вызвать друга</button>
+  <div class="action-panel">
+    <button class="burn-btn" id="burnBtn">☄️ Сжечь фигуру врага (Зарядов: 1)</button>
+    <div class="bottom-actions">
+      <button class="sec-btn" id="restartBtn">↻ Заново</button>
+      <button class="sec-btn share-btn" id="shareBtn">⚡ Вызвать друга</button>
+    </div>
   </div>
 
-  <details class="rules">
-    <summary id="rulesTitle">Как играть (Правила)</summary>
-    <ul id="rulesList"></ul>
+  <details class="rules-box">
+    <summary>Как играть (Правила)</summary>
+    <ul>
+      <li><b>Как победить:</b> в начале на поле 3×3 нужно собрать <b>3 в ряд</b>. Если поле расширится до 4×4 и больше — для победы нужно собрать <b>5 в ряд</b>.</li>
+      <li><b>Нет ничьих:</b> когда свободных клеток не остаётся, карта расширяется (+1 ряд и +1 столбец), а все старые фигуры остаются на месте.</li>
+      <li><b>Смена первого хода:</b> каждый новый этап расширения первым начинает тот, кто ходил вторым на прошлом этапе.</li>
+      <li><b>Выжженная земля:</b> 1 раз за каждый размер поля можно нажать кнопку «Сжечь фигуру врага» и убрать любую фигуру соперника. Эта клетка сгорает и блокируется <b>до конца игры</b>.</li>
+    </ul>
   </details>
 
   <script>
-    const botUsername = 'mars_xo_game_bot';
-    const firebaseConfig = {
-      databaseURL: "https://mars-xo-game-default-rtdb.europe-west1.firebasedatabase.app"
-    };
+    // =========================================================================
+    // НАСТРОЙКИ TELEGRAM И FIREBASE
+    // =========================================================================
+    const botAppLink = 'mars_xo_game_bot'; // Если создавали короткое имя в /newapp, впишите 'mars_xo_game_bot/имя'
 
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+    const firebaseConfig = {
+      databaseURL: "https://mars-xo-game-default-rtdb.europe-west1.firebasedatabase.app/" // Например: "https://mars-xo-default-rtdb.europe-west1.firebasedatabase.app"
+    };
+    // =========================================================================
 
     let db = null;
-    if (firebaseConfig.databaseURL.startsWith('http')) {
-      firebase.initializeApp(firebaseConfig);
-      db = firebase.database();
-    }
-
-    const i18n = {
-      ru: {
-        title: 'Марсианские крестики-нолики',
-        langSwitch: 'EN',
-        mBot: 'Против ИИ',
-        mPvp: 'На 1 экране',
-        mOnline: 'Онлайн-дуэль',
-        dEasy: 'Новичок',
-        dHard: 'Хардкор',
-        yourRoom: 'Ваша комната:',
-        youX: 'Вы: ✕',
-        youO: 'Вы: ○',
-        joinFriend: 'Войти по коду:',
-        joinBtn: 'Войти',
-        codePh: 'КОД',
-        sector: 'Сектор',
-        line: 'линия',
-        nextStart: 'След. старт',
-        win: 'Победа',
-        turn: 'Ход',
-        yourTurn: '(Ваш ход)',
-        waitEnemy: '(Ждём врага)',
-        burnActive: '🎯 Выберите фигуру врага (Отмена)',
-        burnIdle: '☄️ Выжечь фигуру врага (Зарядов: ',
-        restart: '🔄 Новая партия',
-        share: '⚡ Вызвать друга',
-        rulesTitle: 'Как играть (Правила)',
-        rules: [
-          '<b>Цель:</b> на стартовом поле 3×3 нужно собрать <b>3 в ряд</b>. После первого расширения (начиная с 4×4 и далее) нужно собрать <b>5 в ряд</b>.',
-          '<b>Рост поля вместо ничьей:</b> если свободных клеток не осталось, доска увеличивается (+1 ряд и +1 столбец), а все старые фигуры остаются на местах.',
-          '<b>Смена первого хода:</b> при каждом расширении поля первым ходит тот, кто ходил вторым на прошлом этапе.',
-          '<b>Кратеры:</b> 1 раз за этап можно сжечь любую фигуру соперника. Клетка превращается в кратер и блокируется <b>навсегда</b>.'
-        ],
-        alertEnterCode: 'Введите 4-значный код комнаты',
-        alertCopied: 'Код комнаты скопирован: ',
-        alertNotFound: 'Комната не найдена: ',
-        shareDefault: 'Сыграем в Марсианские крестики-нолики? ☄️',
-        shareRoom: 'Вызываю тебя на онлайн-дуэль в Марсианские крестики-нолики! Код комнаты: '
-      },
-      en: {
-        title: 'Martian Tic-Tac-Toe',
-        langSwitch: 'RU',
-        mBot: 'vs AI',
-        mPvp: 'Pass & Play',
-        mOnline: 'Online Duel',
-        dEasy: 'Rookie',
-        dHard: 'Hardcore',
-        yourRoom: 'Your room:',
-        youX: 'You: ✕',
-        youO: 'You: ○',
-        joinFriend: 'Join by code:',
-        joinBtn: 'Join',
-        codePh: 'CODE',
-        sector: 'Sector',
-        line: 'line',
-        nextStart: 'Next starter',
-        win: 'Winner',
-        turn: 'Turn',
-        yourTurn: '(Your turn)',
-        waitEnemy: '(Waiting)',
-        burnActive: '🎯 Select enemy rune to scorch (Cancel)',
-        burnIdle: '☄️ Scorch enemy rune (Charges: ',
-        restart: '🔄 New Match',
-        share: '⚡ Challenge Friend',
-        rulesTitle: 'How to Play (Rules)',
-        rules: [
-          '<b>Goal:</b> connect <b>3 in a row</b> on the starting 3×3 grid. After the first expansion (4×4 and larger), you must connect <b>5 in a row</b>.',
-          '<b>Expansion instead of Draw:</b> when no empty cells remain, the board expands (+1 row & +1 column) while keeping all existing pieces.',
-          '<b>Alternating Initiative:</b> on each expansion, whoever went second in the previous phase moves first.',
-          '<b>Scorched Earth:</b> once per phase, you can vaporize any enemy piece. That cell becomes a permanent crater blocked for the rest of the match.'
-        ],
-        alertEnterCode: 'Enter a 4-character room code',
-        alertCopied: 'Room code copied: ',
-        alertNotFound: 'Room not found: ',
-        shareDefault: 'Dare to play Martian Tic-Tac-Toe? ☄️',
-        shareRoom: 'I challenge you to an online duel in Martian Tic-Tac-Toe! Room code: '
+    let isFirebaseReady = false;
+    try {
+      if (firebaseConfig.databaseURL && firebaseConfig.databaseURL.startsWith('http')) {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        isFirebaseReady = true;
       }
-    };
-
-    const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
-    let lang = (tgLang && !['ru', 'uk', 'be', 'kk'].includes(tgLang)) ? 'en' : 'ru';
-
-    function t(key) { return i18n[lang][key]; }
-
-    function applyLang() {
-      document.documentElement.lang = lang;
-      document.getElementById('gameTitle').textContent = t('title');
-      document.getElementById('langBtn').textContent = t('langSwitch');
-      document.getElementById('mBot').textContent = t('mBot');
-      document.getElementById('mPvp').textContent = t('mPvp');
-      document.getElementById('mOnline').textContent = t('mOnline');
-      document.getElementById('dEasy').textContent = t('dEasy');
-      document.getElementById('dHard').textContent = t('dHard');
-      document.getElementById('lblYourRoom').textContent = t('yourRoom');
-      document.getElementById('lblJoinFriend').textContent = t('joinFriend');
-      document.getElementById('joinBtn').textContent = t('joinBtn');
-      document.getElementById('joinInput').placeholder = t('codePh');
-      document.getElementById('restartBtn').textContent = t('restart');
-      document.getElementById('shareBtn').textContent = t('share');
-      document.getElementById('rulesTitle').textContent = t('rulesTitle');
-      document.getElementById('rulesList').innerHTML = t('rules').map(item => '<li>' + item + '</li>').join('');
-      const rb = document.getElementById('roleBadge');
-      rb.textContent = myRole === 'X' ? t('youX') : t('youO');
-      draw();
+    } catch (e) {
+      console.error('Firebase init error:', e);
     }
 
-    function toggleLang() {
-      lang = lang === 'ru' ? 'en' : 'ru';
-      applyLang();
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
     }
 
-    function cleanupOldRooms() {
-      if (!db) return;
-      const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-      db.ref('rooms').orderByChild('updatedAt').endAt(cutoff).limitToFirst(15).once('value', (snap) => {
-        if (!snap.exists()) return;
-        const updates = {};
-        snap.forEach((child) => {
-          if (child.key !== roomId) {
-            updates[child.key] = null;
-          }
-        });
-        if (Object.keys(updates).length > 0) {
-          db.ref('rooms').update(updates).catch(() => {});
-        }
-      });
+    function haptic(type) {
+      if (!tg || !tg.HapticFeedback) return;
+      if (type === 'error' || type === 'success' || type === 'warning') {
+        tg.HapticFeedback.notificationOccurred(type);
+      } else {
+        tg.HapticFeedback.impactOccurred(type || 'light');
+      }
     }
 
-    // Детализированные светящиеся инопланетные руны (SVG с фильтрами свечения и градиентами)
-    const svgX = `
-      <svg viewBox="0 0 100 100">
-        <defs>
-          <filter id="glowX" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="4.5" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-          <linearGradient id="gradX" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ff9100"/>
-            <stop offset="50%" stop-color="#ff3d00"/>
-            <stop offset="100%" stop-color="#d50000"/>
-          </linearGradient>
-        </defs>
-        <polygon points="50,8 92,50 50,92 8,50" fill="none" stroke="rgba(255,87,34,0.22)" stroke-width="2"/>
-        <path d="M18 18 L82 82 M82 18 L18 82" stroke="url(#gradX)" stroke-width="13" stroke-linecap="round" filter="url(#glowX)"/>
-        <path d="M24 24 L76 76 M76 24 L24 76" stroke="#ffd180" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-        <polygon points="50,38 62,50 50,62 38,50" fill="#ffab40" filter="url(#glowX)"/>
+    const SVG_X = `
+      <svg viewBox="0 0 100 100" fill="none" class="symbol-x">
+        <path d="M16 16 L84 84 M84 16 L16 84" stroke-width="11" stroke-linecap="square"/>
+        <path d="M50 8 L58 16 L50 24 L42 16 Z M50 76 L58 84 L50 92 L42 84 Z M8 50 L16 42 L24 50 L16 58 Z M76 50 L84 42 L92 50 L84 58 Z" stroke-width="3" fill="rgba(255,78,42,0.3)"/>
       </svg>`;
 
-    const svgO = `
-      <svg viewBox="0 0 100 100">
-        <defs>
-          <filter id="glowO" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="4.5" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-          <linearGradient id="gradO" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#84ffff"/>
-            <stop offset="50%" stop-color="#00e5ff"/>
-            <stop offset="100%" stop-color="#2979ff"/>
-          </linearGradient>
-        </defs>
-        <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(0,229,255,0.2)" stroke-width="2" stroke-dasharray="6 4"/>
-        <polygon points="50,10 85,30 85,70 50,90 15,70 15,30" fill="none" stroke="url(#gradO)" stroke-width="11" stroke-linejoin="round" filter="url(#glowO)"/>
-        <polygon points="50,18 78,34 78,66 50,82 22,66 22,34" fill="none" stroke="#e0f7fa" stroke-width="2" opacity="0.8"/>
-        <circle cx="50" cy="50" r="11" fill="#00e5ff" filter="url(#glowO)"/>
-        <circle cx="50" cy="50" r="4" fill="#ffffff"/>
+    const SVG_O = `
+      <svg viewBox="0 0 100 100" fill="none" class="symbol-o">
+        <polygon points="50,10 85,30 85,70 50,90 15,70 15,30" stroke-width="9"/>
+        <circle cx="50" cy="50" r="14" stroke-width="5"/>
       </svg>`;
 
-    const svgCrater = `
-      <svg viewBox="0 0 100 100">
-        <defs>
-          <filter id="glowCrater" x="-25%" y="-25%" width="150%" height="150%">
-            <feGaussianBlur stdDeviation="3" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-          <radialGradient id="lavaCore" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ff3d00" stop-opacity="0.65"/>
-            <stop offset="60%" stop-color="#3e1209" stop-opacity="0.8"/>
-            <stop offset="100%" stop-color="#07040a" stop-opacity="1"/>
-          </radialGradient>
-        </defs>
-        <circle cx="50" cy="50" r="40" fill="url(#lavaCore)" stroke="#8d3620" stroke-width="4" stroke-dasharray="12 5 4 5"/>
-        <path d="M25 32 L45 48 L32 72 M75 28 L55 50 L72 74 M45 48 L55 50" fill="none" stroke="#ff6d00" stroke-width="4" stroke-linecap="round" filter="url(#glowCrater)"/>
-        <circle cx="50" cy="50" r="7" fill="#ff9100" filter="url(#glowCrater)"/>
+    const SVG_CRATER = `
+      <svg viewBox="0 0 100 100" fill="none">
+        <polygon points="50,8 82,25 92,62 68,90 30,88 10,58 22,22" stroke="#8a331d" stroke-width="5" fill="#050307"/>
+        <path d="M28 32 L45 48 M72 28 L55 46 M35 72 L48 56 M68 70 L54 55" stroke="#ff5522" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="8" fill="#ff4e2a" opacity="0.75"/>
       </svg>`;
 
-    let size = 3, board = [], turn = 'X', starter = 'X', charges = { X: 1, O: 1 };
-    let burn = false, over = false, mode = 'bot', diff = 'hard', wins = [];
-    let roomId = null, myRole = 'X', roomRef = null;
+    let size = 3;
+    let board = [];
+    let currentTurn = 'X';
+    let phaseStarter = 'X';
+    let burnCharges = { X: 1, O: 1 };
+    let burnMode = false;
+    let gameOver = false;
+    let gameMode = 'bot';
+    let botDifficulty = 'hard';
+    let winCells = [];
 
-    function genCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let res = '';
-      for (let i = 0; i < 4; i++) res += chars[Math.floor(Math.random() * chars.length)];
-      return res;
+    let roomId = null;
+    let myOnlineSymbol = 'X';
+    let roomRef = null;
+
+    const boardEl = document.getElementById('board');
+    const turnEl = document.getElementById('turnIndicator');
+    const expEl = document.getElementById('expansionInfo');
+    const burnBtn = document.getElementById('burnBtn');
+    const toastEl = document.getElementById('toast');
+    const onlineBanner = document.getElementById('onlineBanner');
+    const onlineRoleText = document.getElementById('onlineRoleText');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2400);
+    }
+
+    function getWinLength() {
+      return size === 3 ? 3 : 5;
     }
 
     function checkStartParam() {
-      const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
-      const urlParam = new URLSearchParams(window.location.search).get('room');
-      const incoming = (startParam && startParam.startsWith('room_')) ? startParam.replace('room_', '') : urlParam;
-      if (incoming && db) {
-        cleanupOldRooms();
-        connectToRoom(incoming.toUpperCase(), 'O', false);
+      let startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+      if (!startParam) {
+        const urlParams = new URLSearchParams(window.location.search);
+        startParam = urlParams.get('tgWebAppStartParam') || urlParams.get('room');
       }
-    }
-
-    function setMode(m) {
-      mode = m;
-      document.getElementById('mBot').className = m === 'bot' ? 'tab active' : 'tab';
-      document.getElementById('mPvp').className = m === 'pvp' ? 'tab active' : 'tab';
-      document.getElementById('mOnline').className = m === 'online' ? 'tab active' : 'tab';
-      document.getElementById('dEasy').style.display = m === 'bot' ? 'inline-block' : 'none';
-      document.getElementById('dHard').style.display = m === 'bot' ? 'inline-block' : 'none';
-      document.getElementById('onlineLobby').style.display = m === 'online' ? 'flex' : 'none';
-
-      if (m === 'online') {
-        cleanupOldRooms();
-        createRoom();
-      } else {
-        if (roomRef) { roomRef.off(); roomRef = null; }
-        initLocal();
+      if (startParam && startParam.startsWith('room_')) {
+        const targetRoom = startParam.replace('room_', '');
+        joinOnlineRoom(targetRoom);
+        return true;
       }
+      return false;
     }
 
-    function setDiff(d) {
-      diff = d;
-      document.getElementById('dEasy').className = d === 'easy' ? 'tab active' : 'tab';
-      document.getElementById('dHard').className = d === 'hard' ? 'tab active' : 'tab';
-      initLocal();
+    function initGame() {
+      if (roomRef) {
+        roomRef.off();
+        roomRef = null;
+      }
+      roomId = null;
+      onlineBanner.classList.remove('show');
+
+      size = 3;
+      board = Array.from({ length: size }, () => Array(size).fill(null));
+      phaseStarter = 'X';
+      currentTurn = 'X';
+      burnCharges = { X: 1, O: 1 };
+      burnMode = false;
+      gameOver = false;
+      winCells = [];
+      render();
     }
 
-    function initLocal() {
-      size = 3; turn = 'X'; starter = 'X'; charges = { X: 1, O: 1 };
-      burn = false; over = false; wins = [];
-      board = Array.from({ length: size }, () => Array(size).fill(''));
-      draw();
-    }
-
-    function createRoom() {
-      const newCode = genCode();
-      connectToRoom(newCode, 'X', true);
-    }
-
-    function joinByInput() {
-      const val = document.getElementById('joinInput').value.trim().toUpperCase();
-      if (val.length !== 4) { alert(t('alertEnterCode')); return; }
-      connectToRoom(val, 'O', false);
-    }
-
-    function copyCode() {
-      if (!roomId) return;
-      if (navigator.clipboard) navigator.clipboard.writeText(roomId);
-      alert(t('alertCopied') + roomId);
-    }
-
-    function connectToRoom(code, role, isCreator) {
+    function startOnlineHost() {
+      if (!isFirebaseReady) {
+        showToast('Сначала вставьте ссылку Firebase в файл!');
+        setModeUI('bot');
+        gameMode = 'bot';
+        initGame();
+        return;
+      }
       if (roomRef) roomRef.off();
-      mode = 'online';
-      roomId = code;
-      myRole = role;
 
-      document.getElementById('mBot').className = 'tab';
-      document.getElementById('mPvp').className = 'tab';
-      document.getElementById('mOnline').className = 'tab active';
-      document.getElementById('dEasy').style.display = 'none';
-      document.getElementById('dHard').style.display = 'none';
-      document.getElementById('onlineLobby').style.display = 'flex';
-      document.getElementById('roomCodeDisplay').textContent = roomId;
+      roomId = Math.random().toString(36).substring(2, 8).toUpperCase();
+      myOnlineSymbol = 'X';
+      gameMode = 'online';
+      setModeUI('online');
 
-      const rb = document.getElementById('roleBadge');
-      rb.textContent = role === 'X' ? t('youX') : t('youO');
-      rb.style.color = role === 'X' ? '#ff5722' : '#00e5ff';
+      size = 3;
+      board = Array.from({ length: size }, () => Array(size).fill(null));
+      phaseStarter = 'X';
+      currentTurn = 'X';
+      burnCharges = { X: 1, O: 1 };
+      burnMode = false;
+      gameOver = false;
+      winCells = [];
 
       roomRef = db.ref('rooms/' + roomId);
+      syncToFirebase('Комната создана');
 
-      if (isCreator) {
-        size = 3; turn = 'X'; starter = 'X'; charges = { X: 1, O: 1 };
-        burn = false; over = false; wins = [];
-        board = Array.from({ length: size }, () => Array(size).fill(''));
-        syncPush();
+      listenToRoom();
+      onlineBanner.classList.add('show');
+      onlineRoleText.textContent = `Комната #${roomId} • Вы играете за ✕`;
+      render();
+    }
+
+    function joinOnlineRoom(targetRoomId) {
+      if (!isFirebaseReady) {
+        showToast('Ошибка: база Firebase не подключена');
+        initGame();
+        return;
       }
+      if (roomRef) roomRef.off();
 
-      roomRef.on('value', (snap) => {
-        const data = snap.val();
-        if (!data) {
-          if (!isCreator) alert(t('alertNotFound') + roomId);
-          return;
-        }
-        size = data.size || 3;
-        turn = data.turn || 'X';
-        starter = data.starter || 'X';
-        charges = data.charges || { X: 1, O: 1 };
-        over = !!data.over;
-        wins = data.wins || [];
-        board = data.board || Array.from({ length: size }, () => Array(size).fill(''));
-        burn = false;
-        draw();
+      roomId = targetRoomId;
+      myOnlineSymbol = 'O';
+      gameMode = 'online';
+      setModeUI('online');
+
+      roomRef = db.ref('rooms/' + roomId);
+      listenToRoom();
+
+      onlineBanner.classList.add('show');
+      onlineRoleText.textContent = `Дуэль #${roomId} • Вы играете за ○`;
+      showToast('Вы вошли в игру! Ваш знак: ○');
+    }
+
+    function syncToFirebase(lastEventText) {
+      if (!roomRef) return;
+      roomRef.set({
+        size: size,
+        board: JSON.stringify(board),
+        currentTurn: currentTurn,
+        phaseStarter: phaseStarter,
+        burnCharges: burnCharges,
+        gameOver: gameOver,
+        winCells: JSON.stringify(winCells),
+        event: lastEventText || ''
       });
     }
 
-    function syncPush() {
-      if (mode === 'online' && roomRef) {
-        roomRef.set({
-          size,
-          board,
-          turn,
-          starter,
-          charges,
-          over,
-          wins,
-          updatedAt: firebase.database.ServerValue.TIMESTAMP
-        });
-      }
+    function listenToRoom() {
+      if (!roomRef) return;
+      roomRef.on('value', (snapshot) => {
+        const data = snapshot.val();
+        if (!data) return;
+
+        const prevTurn = currentTurn;
+        size = data.size || 3;
+        board = JSON.parse(data.board);
+        currentTurn = data.currentTurn;
+        phaseStarter = data.phaseStarter;
+        burnCharges = data.burnCharges || { X: 1, O: 1 };
+        gameOver = data.gameOver || false;
+        winCells = data.winCells ? JSON.parse(data.winCells) : [];
+        burnMode = false;
+
+        if (prevTurn !== currentTurn && currentTurn === myOnlineSymbol && !gameOver) {
+          haptic('medium');
+        }
+        render();
+      });
     }
 
-    function resetMatch() {
-      if (mode === 'online' && roomRef) {
-        size = 3; turn = 'X'; starter = 'X'; charges = { X: 1, O: 1 };
-        burn = false; over = false; wins = [];
-        board = Array.from({ length: size }, () => Array(size).fill(''));
-        syncPush();
-      } else {
-        initLocal();
-      }
-    }
+    function render() {
+      boardEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+      boardEl.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+      boardEl.innerHTML = '';
 
-    function winLen() { return size >= 4 ? 5 : 3; }
-
-    function draw() {
-      const bEl = document.getElementById('board');
-      bEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
-      bEl.innerHTML = '';
-      const enemy = turn === 'X' ? 'O' : 'X';
+      const enemy = currentTurn === 'X' ? 'O' : 'X';
 
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
           const val = board[r][c];
-          const el = document.createElement('div');
-          el.className = 'cell';
-          if (val === 'X') el.innerHTML = svgX;
-          if (val === 'O') el.innerHTML = svgO;
-          if (val === 'CRATER') { el.innerHTML = svgCrater; el.classList.add('crater'); }
-          if (burn && val === enemy && !over) el.classList.add('target');
-          if (wins.some(w => w.r === r && w.c === c)) el.classList.add('win');
-          el.onclick = () => clickCell(r, c);
-          bEl.appendChild(el);
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+
+          if (val === 'X') {
+            cell.innerHTML = SVG_X;
+          } else if (val === 'O') {
+            cell.innerHTML = SVG_O;
+          } else if (val === 'CRATER') {
+            cell.innerHTML = SVG_CRATER;
+            cell.classList.add('scorched');
+          }
+
+          if (burnMode && val === enemy && !gameOver) {
+            cell.classList.add('burn-target');
+          }
+          if (winCells.some(item => item.r === r && item.c === c)) {
+            cell.classList.add('win-cell');
+          }
+
+          cell.addEventListener('click', () => handleCellClick(r, c));
+          boardEl.appendChild(cell);
         }
       }
 
-      document.getElementById('info').innerHTML = `${t('sector')}: <b>${size}×${size}</b> (${t('line')}: ${winLen()})<br>${t('nextStart')}: <b>${starter === 'X' ? '○' : '✕'}</b>`;
-      const st = document.getElementById('status');
-      const bBtn = document.getElementById('burnBtn');
+      const nextStarter = phaseStarter === 'X' ? '○' : '✕';
+      expEl.innerHTML = `Поле: <b>${size}×${size}</b> (линия: <b>${getWinLength()}</b>)<br>След. старт: <b>${nextStarter}</b>`;
 
-      if (over && wins.length > 0) {
-        const w = board[wins[0].r][wins[0].c];
-        st.innerHTML = `${t('win')}: <b style="color:${w === 'X' ? '#ff5722' : '#00e5ff'}">${w === 'X' ? '✕' : '○'}</b>`;
-        bBtn.disabled = true;
+      if (gameOver && winCells.length > 0) {
+        const firstWin = winCells[0];
+        const winner = board[firstWin.r][firstWin.c];
+        let wLabel = '';
+        if (gameMode === 'online') {
+          wLabel = winner === myOnlineSymbol ? `${winner} (Вы победили!)` : `${winner} (Победил соперник)`;
+        } else if (gameMode === 'bot') {
+          wLabel = winner === 'X' ? '✕ (Победа!)' : '○ (Победа ИИ)';
+        } else {
+          wLabel = winner === 'X' ? '✕ Победили!' : '○ Победили!';
+        }
+        turnEl.innerHTML = `Итог: <span class="${winner === 'X' ? 'badge-x' : 'badge-o'}">${wLabel}</span>`;
+        burnBtn.disabled = true;
       } else {
-        let turnText = turn === 'X' ? '✕' : '○';
-        if (mode === 'online') {
-          turnText += ' ' + ((turn === myRole) ? t('yourTurn') : t('waitEnemy'));
-        }
-        st.innerHTML = `${t('turn')}: <b style="color:${turn === 'X' ? '#ff5722' : '#00e5ff'}">${turnText}</b>`;
+        let label = '';
+        let canAct = false;
 
-        const locked = (mode === 'bot' && turn === 'O') || (mode === 'online' && turn !== myRole);
+        if (gameMode === 'online') {
+          const isMyTurn = currentTurn === myOnlineSymbol;
+          label = isMyTurn ? `${currentTurn} (Ваш ход!)` : `${currentTurn} (Ждём друга...)`;
+          canAct = isMyTurn;
+        } else if (gameMode === 'bot') {
+          const isBotTurn = currentTurn === 'O';
+          label = isBotTurn ? '○ (ИИ думает...)' : '✕ (Ваш ход)';
+          canAct = !isBotTurn;
+        } else {
+          label = currentTurn === 'X' ? '✕ (Игрок 1)' : '○ (Игрок 2)';
+          canAct = true;
+        }
+
+        turnEl.innerHTML = `Ход: <span class="${currentTurn === 'X' ? 'badge-x' : 'badge-o'}">${label}</span>`;
+
         const hasEnemy = board.some(row => row.includes(enemy));
-        bBtn.disabled = !(charges[turn] > 0 && !locked && hasEnemy);
-        bBtn.className = burn ? 'btn active' : 'btn';
-        bBtn.textContent = burn ? t('burnActive') : (t('burnIdle') + charges[turn] + ')');
+        const canBurn = burnCharges[currentTurn] > 0 && canAct && hasEnemy;
+        burnBtn.disabled = !canBurn;
+        burnBtn.classList.toggle('active', burnMode);
+        burnBtn.textContent = burnMode
+          ? '🎯 Нажмите на фигуру врага (Отмена)'
+          : `☄️ Сжечь фигуру врага (Зарядов: ${burnCharges[currentTurn]})`;
       }
     }
 
-    function toggleBurn() { burn = !burn; draw(); }
+    function handleCellClick(r, c) {
+      if (gameOver) return;
+      if (gameMode === 'bot' && currentTurn === 'O') return;
+      if (gameMode === 'online' && currentTurn !== myOnlineSymbol) {
+        showToast('Сейчас ход соперника!');
+        haptic('error');
+        return;
+      }
 
-    function clickCell(r, c) {
-      if (over) return;
-      if (mode === 'bot' && turn === 'O') return;
-      if (mode === 'online' && turn !== myRole) return;
+      const enemy = currentTurn === 'X' ? 'O' : 'X';
 
-      const enemy = turn === 'X' ? 'O' : 'X';
-      if (burn) {
+      if (burnMode) {
         if (board[r][c] === enemy) {
-          board[r][c] = 'CRATER'; charges[turn] = 0; burn = false; step();
+          board[r][c] = 'CRATER';
+          burnCharges[currentTurn] = 0;
+          burnMode = false;
+          haptic('heavy');
+          showToast('Клетка сожжена навсегда!');
+          afterMove();
+        } else {
+          haptic('error');
+          showToast('Нажмите на фигуру противника!');
         }
         return;
       }
-      if (board[r][c] !== '') return;
-      board[r][c] = turn;
-      step();
-    }
 
-    function step() {
-      const w = getWin();
-      if (w) {
-        wins = w; over = true; burn = false;
-        if (mode === 'online') syncPush(); else draw();
+      if (board[r][c] !== null) {
+        haptic('error');
         return;
       }
-      if (board.every(row => row.every(v => v !== ''))) {
-        size++;
-        const nb = Array.from({ length: size }, () => Array(size).fill(''));
-        for (let r = 0; r < size - 1; r++) for (let c = 0; c < size - 1; c++) nb[r][c] = board[r][c];
-        board = nb;
-        starter = starter === 'X' ? 'O' : 'X';
-        turn = starter;
-        charges = { X: 1, O: 1 };
-        burn = false;
-        if (mode === 'online') syncPush(); else draw();
-        if (mode === 'bot' && turn === 'O') setTimeout(botMove, 400);
-        return;
-      }
-      turn = turn === 'X' ? 'O' : 'X';
-      if (mode === 'online') syncPush(); else draw();
-      if (mode === 'bot' && turn === 'O' && !over) setTimeout(botMove, 300);
+
+      board[r][c] = currentTurn;
+      haptic('light');
+      afterMove();
     }
 
-    function getWin() {
-      const tLen = winLen();
-      const dirs = [{dr:0,dc:1},{dr:1,dc:0},{dr:1,dc:1},{dr:1,dc:-1}];
+    function afterMove() {
+      const win = checkWin();
+      if (win) {
+        winCells = win;
+        gameOver = true;
+        burnMode = false;
+        haptic('success');
+        if (gameMode === 'online') syncToFirebase('Победа');
+        render();
+        return;
+      }
+
+      if (board.every(row => row.every(cell => cell !== null))) {
+        expandBoard();
+        return;
+      }
+
+      currentTurn = currentTurn === 'X' ? 'O' : 'X';
+      if (gameMode === 'online') syncToFirebase('Ход');
+      render();
+
+      if (gameMode === 'bot' && currentTurn === 'O' && !gameOver) {
+        setTimeout(makeBotMove, 340);
+      }
+    }
+
+    function expandBoard() {
+      size += 1;
+      const newBoard = Array.from({ length: size }, () => Array(size).fill(null));
+      for (let r = 0; r < size - 1; r++) {
+        for (let c = 0; c < size - 1; c++) {
+          newBoard[r][c] = board[r][c];
+        }
+      }
+      board = newBoard;
+      phaseStarter = phaseStarter === 'X' ? 'O' : 'X';
+      currentTurn = phaseStarter;
+      burnCharges = { X: 1, O: 1 };
+      burnMode = false;
+      haptic('warning');
+      showToast(`Поле ${size}×${size}! Цель: ${getWinLength()} в ряд`);
+      if (gameMode === 'online') syncToFirebase('Экспансия');
+      render();
+
+      if (gameMode === 'bot' && currentTurn === 'O' && !gameOver) {
+        setTimeout(makeBotMove, 450);
+      }
+    }
+
+    function checkWin() {
+      const target = getWinLength();
+      const dirs = [
+        { dr: 0, dc: 1 },
+        { dr: 1, dc: 0 },
+        { dr: 1, dc: 1 },
+        { dr: 1, dc: -1 }
+      ];
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
           const p = board[r][c];
           if (p !== 'X' && p !== 'O') continue;
           for (const d of dirs) {
-            const arr = [{r, c}];
-            for (let s = 1; s < tLen; s++) {
-              const nr = r + d.dr * s, nc = c + d.dc * s;
-              if (nr >= 0 && nr < size && nc >= 0 && nc < size && board[nr][nc] === p) arr.push({r:nr, c:nc});
-              else break;
+            const cells = [{ r, c }];
+            for (let step = 1; step < target; step++) {
+              const nr = r + d.dr * step;
+              const nc = c + d.dc * step;
+              if (nr >= 0 && nr < size && nc >= 0 && nc < size && board[nr][nc] === p) {
+                cells.push({ r: nr, c: nc });
+              } else {
+                break;
+              }
             }
-            if (arr.length === tLen) return arr;
+            if (cells.length === target) return cells;
           }
         }
       }
       return null;
     }
 
-    function botMove() {
-      if (over) return;
-      const emp = [], pCells = [];
+    function makeBotMove() {
+      if (gameOver) return;
+      const empty = [];
+      const playerCells = [];
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
-          if (board[r][c] === '') emp.push({r, c});
-          if (board[r][c] === 'X') pCells.push({r, c});
+          if (board[r][c] === null) empty.push({ r, c });
+          if (board[r][c] === 'X') playerCells.push({ r, c });
         }
       }
-      if (!emp.length) return;
-      if (diff === 'easy') {
-        const m = emp[Math.floor(Math.random() * emp.length)];
-        board[m.r][m.c] = 'O'; step(); return;
+      if (!empty.length) return;
+
+      if (botDifficulty === 'easy') {
+        const pick = empty[Math.floor(Math.random() * empty.length)];
+        board[pick.r][pick.c] = 'O';
+        afterMove();
+        return;
       }
-      for (const m of emp) {
-        board[m.r][m.c] = 'O';
-        if (getWin()) { step(); return; }
-        board[m.r][m.c] = '';
+
+      for (const cell of empty) {
+        board[cell.r][cell.c] = 'O';
+        if (checkWin()) {
+          afterMove();
+          return;
+        }
+        board[cell.r][cell.c] = null;
       }
+
       const threats = [];
-      for (const m of emp) {
-        board[m.r][m.c] = 'X';
-        if (getWin()) threats.push(m);
-        board[m.r][m.c] = '';
+      for (const cell of empty) {
+        board[cell.r][cell.c] = 'X';
+        if (checkWin()) threats.push(cell);
+        board[cell.r][cell.c] = null;
       }
-      if (threats.length >= 2 && charges.O > 0 && pCells.length > 0) {
-        const target = pCells[0];
-        board[target.r][target.c] = 'CRATER'; charges.O = 0; step(); return;
+
+      if (threats.length >= 2 && burnCharges.O > 0 && playerCells.length > 0) {
+        let bestBurn = null;
+        let minThreats = threats.length;
+        for (const pCell of playerCells) {
+          board[pCell.r][pCell.c] = 'CRATER';
+          let rem = 0;
+          for (const eCell of empty) {
+            board[eCell.r][eCell.c] = 'X';
+            if (checkWin()) rem++;
+            board[eCell.r][eCell.c] = null;
+          }
+          board[pCell.r][pCell.c] = 'X';
+          if (rem < minThreats) {
+            minThreats = rem;
+            bestBurn = pCell;
+          }
+        }
+        if (bestBurn) {
+          board[bestBurn.r][bestBurn.c] = 'CRATER';
+          burnCharges.O = 0;
+          showToast('ИИ сжёг вашу клетку!');
+          afterMove();
+          return;
+        }
       }
+
       if (threats.length > 0) {
-        board[threats[0].r][threats[0].c] = 'O'; step(); return;
+        const block = threats[0];
+        board[block.r][block.c] = 'O';
+        afterMove();
+        return;
       }
-      let best = emp[0], maxS = -999;
-      for (const m of emp) {
-        let s = -(Math.abs(m.r - (size-1)/2) + Math.abs(m.c - (size-1)/2));
-        if (m.r === size - 1 || m.c === size - 1) s += 2;
-        if (s > maxS) { maxS = s; best = m; }
+
+      let bestScore = -Infinity;
+      let bestMove = empty[0];
+      for (const cell of empty) {
+        let score = -(Math.abs(cell.r - (size - 1) / 2) + Math.abs(cell.c - (size - 1) / 2)) * 1.5;
+        if (cell.r === size - 1 || cell.c === size - 1) score += 2.5;
+        if (cell.r === size - 1 && cell.c === size - 1) score += 2.0;
+        score += evalCell(cell.r, cell.c, 'O') * 2.2 + evalCell(cell.r, cell.c, 'X') * 1.4;
+        if (score > bestScore) {
+          bestScore = score;
+          bestMove = cell;
+        }
       }
-      board[best.r][best.c] = 'O'; step();
+      board[bestMove.r][bestMove.c] = 'O';
+      afterMove();
     }
 
-    function shareGame() {
-      let url = 'https://t.me/' + botUsername;
-      let txt = t('shareDefault');
-      if (mode === 'online' && roomId) {
-        url += '?startapp=room_' + roomId;
-        txt = t('shareRoom') + roomId + ' ☄️';
+    function evalCell(r, c, player) {
+      const target = getWinLength();
+      const dirs = [
+        { dr: 0, dc: 1 },
+        { dr: 1, dc: 0 },
+        { dr: 1, dc: 1 },
+        { dr: 1, dc: -1 }
+      ];
+      const signs = [1, -1];
+      let total = 0;
+      for (const d of dirs) {
+        let count = 1;
+        let open = 0;
+        for (const sign of signs) {
+          for (let step = 1; step < target; step++) {
+            const nr = r + d.dr * step * sign;
+            const nc = c + d.dc * step * sign;
+            if (nr < 0 || nr >= size || nc < 0 || nc >= size) break;
+            if (board[nr][nc] === player) count++;
+            else if (board[nr][nc] === null) {
+              open++;
+              break;
+            } else {
+              break;
+            }
+          }
+        }
+        if (count + open >= target) total += count * count + open;
       }
-      const link = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(txt);
-      if (tg) tg.openTelegramLink(link); else window.open(link, '_blank');
+      return total;
     }
 
-    initLocal();
-    applyLang();
-    checkStartParam();
+    function sendChallengeLink() {
+      let targetUrl = `https://t.me/${botAppLink}`;
+      let shareText = 'Попробуй обыграть меня в «Марсианские крестики-нолики»! Поле растёт при ничьей, а клетки можно сжигать навсегда ☄️';
+
+      if (gameMode === 'online' && roomId) {
+        targetUrl = `https://t.me/${botAppLink}?startapp=room_${roomId}`;
+        shareText = `Вызываю тебя на онлайн-дуэль в «Марсианские крестики-нолики»! Жми, чтобы зайти в игру #${roomId} ☄️`;
+      }
+
+      const link = `https://t.me/share/url?url=${encodeURIComponent(targetUrl)}&text=${encodeURIComponent(shareText)}`;
+      if (tg) tg.openTelegramLink(link);
+      else window.open(link, '_blank');
+    }
+
+    function setModeUI(mode) {
+      document.querySelectorAll('#modeGroup .btn-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+      document.getElementById('diffGroup').style.display = mode === 'bot' ? 'flex' : 'none';
+    }
+
+    burnBtn.addEventListener('click', () => {
+      if (burnBtn.disabled) return;
+      burnMode = !burnMode;
+      haptic('light');
+      render();
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      haptic('medium');
+      if (gameMode === 'online') {
+        if (myOnlineSymbol === 'X') {
+          size = 3;
+          board = Array.from({ length: size }, () => Array(size).fill(null));
+          phaseStarter = 'X';
+          currentTurn = 'X';
+          burnCharges = { X: 1, O: 1 };
+          burnMode = false;
+          gameOver = false;
+          winCells = [];
+          syncToFirebase('Рестарт');
+        } else {
+          showToast('Начать заново может только создатель комнаты (✕)');
+        }
+      } else {
+        initGame();
+      }
+    });
+
+    document.getElementById('shareBtn').addEventListener('click', sendChallengeLink);
+    document.getElementById('inviteOnlineBtn').addEventListener('click', sendChallengeLink);
+
+    document.querySelectorAll('#modeGroup .btn-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const selectedMode = btn.dataset.mode;
+        if (selectedMode === 'online') {
+          startOnlineHost();
+        } else {
+          gameMode = selectedMode;
+          setModeUI(selectedMode);
+          initGame();
+        }
+      });
+    });
+
+    document.querySelectorAll('#diffGroup .btn-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#diffGroup .btn-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        botDifficulty = btn.dataset.diff;
+        initGame();
+      });
+    });
+
+    if (!checkStartParam()) {
+      initGame();
+    }
   </script>
 </body>
 </html>
