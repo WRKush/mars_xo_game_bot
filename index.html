@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Марсианские крестики-нолики</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
       --bg-void: #07050a;
@@ -16,7 +18,6 @@
       --plasma-x-glow: rgba(255, 78, 42, 0.65);
       --energy-o: #00f0ff;
       --energy-o-glow: rgba(0, 240, 255, 0.65);
-      --crater-core: #060408;
       --crater-rim: #702918;
       --text-main: #f0e8ff;
       --text-dim: #8e7ca6;
@@ -46,7 +47,7 @@
 
     header {
       text-align: center;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       width: 100%;
       max-width: 440px;
     }
@@ -56,7 +57,7 @@
       letter-spacing: 6px;
       color: var(--alien-gold);
       opacity: 0.7;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
 
     h1 {
@@ -66,14 +67,6 @@
       color: var(--alien-gold);
       text-transform: uppercase;
       text-shadow: 0 0 18px rgba(229, 184, 105, 0.45);
-    }
-
-    .subtitle {
-      font-size: 0.72rem;
-      color: var(--text-dim);
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-top: 2px;
     }
 
     .controls-panel {
@@ -98,10 +91,10 @@
       background: transparent;
       border: none;
       color: var(--text-dim);
-      padding: 6px 12px;
-      font-size: 0.75rem;
+      padding: 6px 10px;
+      font-size: 0.73rem;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       text-transform: uppercase;
       cursor: pointer;
       transition: all 0.2s;
@@ -111,6 +104,37 @@
       background: linear-gradient(135deg, #4a2c18, #2e1810);
       color: var(--alien-gold);
       box-shadow: inset 0 0 8px rgba(229, 184, 105, 0.4);
+    }
+
+    .online-banner {
+      display: none;
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(90deg, #102a38, #19455c);
+      border: 1px solid #00a8b5;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      color: #c7f9ff;
+      justify-content: space-between;
+      align-items: center;
+      clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+    }
+
+    .online-banner.show {
+      display: flex;
+    }
+
+    .copy-room-btn {
+      background: #00a8b5;
+      color: #07050a;
+      border: none;
+      padding: 5px 10px;
+      font-weight: 800;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 4px;
     }
 
     .status-bar {
@@ -198,7 +222,6 @@
       overflow: visible;
     }
 
-    /* Свечение инопланетных рун */
     .symbol-x {
       stroke: var(--plasma-x);
       filter: drop-shadow(0 0 6px var(--plasma-x-glow));
@@ -216,7 +239,6 @@
       to { transform: scale(1); opacity: 1; }
     }
 
-    /* Выжженный кратер */
     .cell.scorched {
       background: radial-gradient(circle, #050307 35%, #240d09 85%, #4a1a10 100%);
       border: 1px solid var(--crater-rim);
@@ -225,7 +247,6 @@
       padding: 14%;
     }
 
-    /* Подсветка целей при активации орбитального удара */
     .cell.burn-target {
       border: 2px solid #ffae00;
       background: rgba(255, 174, 0, 0.12);
@@ -237,7 +258,6 @@
       to { box-shadow: inset 0 0 18px rgba(255, 174, 0, 0.9); }
     }
 
-    /* Победная линия */
     .cell.win-cell {
       background: rgba(229, 184, 105, 0.18);
       border: 2px solid var(--alien-gold);
@@ -366,13 +386,13 @@
   <header>
     <div class="alien-glyphs">◈ ⟁ ⌖ ⏣ ⌖ ⟁ ◈</div>
     <h1>Марсианские крестики-нолики</h1>
-    <div class="subtitle">Древний ритуал экспансии • Выжженная земля</div>
   </header>
 
   <div class="controls-panel">
     <div class="btn-group" id="modeGroup">
       <button class="btn-tab active" data-mode="bot">Против ИИ</button>
-      <button class="btn-tab" data-mode="pvp">На двоих</button>
+      <button class="btn-tab" data-mode="pvp">На 1 экране</button>
+      <button class="btn-tab" data-mode="online">Онлайн-дуэль</button>
     </div>
     <div class="btn-group" id="diffGroup">
       <button class="btn-tab" data-diff="easy">Адепт</button>
@@ -380,9 +400,14 @@
     </div>
   </div>
 
+  <div class="online-banner" id="onlineBanner">
+    <span id="onlineRoleText">Сектор готов • Вы играете за ✕</span>
+    <button class="copy-room-btn" id="inviteOnlineBtn">Пригласить</button>
+  </div>
+
   <div class="status-bar">
     <div class="turn-indicator" id="turnIndicator">Ход: <span class="badge-x">✕ (Вы)</span></div>
-    <div class="expansion-info" id="expansionInfo">Сектор: <b>3×3</b> (линия: <b>3</b>)<br>След. старт: <b>○</b></div>
+    <div class="expansion-info" id="expansionInfo">Сектор: <b>3×3</b> (линия: <b>3</b>)<br>След. цикл: <b>○</b></div>
   </div>
 
   <div class="board-wrapper">
@@ -400,7 +425,7 @@
   <details class="rules-box">
     <summary>Кодекс древней игры</summary>
     <ul>
-      <li><b>Условие победы:</b> на стартовом монолите 3×3 нужно замкнуть <b>3 руны в ряд</b>. После первой же экспансии (на 4×4 и далее) для победы требуется <b>5 рун в ряд</b>.</li>
+      <li><b>Условие победы:</b> на полях <b>3×3</b> и <b>4×4</b> (после первой экспансии) нужно собрать <b>3 руны в ряд</b>. Начиная со второй экспансии (<b>5×5</b> и больше) для победы требуется <b>5 рун в ряд</b>.</li>
       <li><b>Экспансия поля:</b> при полном заполнении всех ячеек монолит расширяется (+1 ряд и +1 столбец), а установленные руны остаются на месте.</li>
       <li><b>Перехват инициативы:</b> каждый новый цикл расширения открывает тот, кто ходил вторым на прошлом этапе.</li>
       <li><b>Выжженная земля:</b> 1 раз за цикл можно активировать орбитальный удар и испепелить любую руну врага. Ячейка превращается в кратер <b>навсегда</b>.</li>
@@ -408,7 +433,29 @@
   </details>
 
   <script>
-    const botUsername = 'mars_xo_game_bot'; // Впишите юзернейм вашего бота без @
+    // =========================================================================
+    // НАСТРОЙКИ TELEGRAM И FIREBASE
+    // =========================================================================
+    const botUsername = 'mars_xo_game_bot';
+
+    // Вставьте сюда ссылку на вашу Realtime Database из Firebase (например: "https://mars-xo-default-rtdb.europe-west1.firebasedatabase.app")
+    const firebaseConfig = {
+      databaseURL: "ВСТАВЬТЕ_СЮДА_URL_ВАШЕЙ_БАЗЫ_FIREBASE"
+    };
+    // =========================================================================
+
+    let db = null;
+    let isFirebaseReady = false;
+    try {
+      if (firebaseConfig.databaseURL && firebaseConfig.databaseURL.startsWith('http')) {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        isFirebaseReady = true;
+      }
+    } catch (e) {
+      console.error('Firebase init error:', e);
+    }
+
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
       tg.ready();
@@ -424,7 +471,6 @@
       }
     }
 
-    // Векторные инопланетные символы, масштабируемые на 100% клетки
     const SVG_X = `
       <svg viewBox="0 0 100 100" fill="none" class="symbol-x">
         <path d="M16 16 L84 84 M84 16 L16 84" stroke-width="11" stroke-linecap="square"/>
@@ -455,23 +501,51 @@
     let botDifficulty = 'hard';
     let winCells = [];
 
+    let roomId = null;
+    let myOnlineSymbol = 'X';
+    let roomRef = null;
+
     const boardEl = document.getElementById('board');
     const turnEl = document.getElementById('turnIndicator');
     const expEl = document.getElementById('expansionInfo');
     const burnBtn = document.getElementById('burnBtn');
     const toastEl = document.getElementById('toast');
+    const onlineBanner = document.getElementById('onlineBanner');
+    const onlineRoleText = document.getElementById('onlineRoleText');
 
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add('show');
-      setTimeout(() => toastEl.classList.remove('show'), 2200);
+      setTimeout(() => toastEl.classList.remove('show'), 2500);
     }
 
+    // 3x3 и 4x4 (первая экспансия) -> 3 в ряд; с 5x5 (вторая экспансия) -> 5 в ряд
     function getWinLength() {
-      return size === 3 ? 3 : 5;
+      return size <= 4 ? 3 : 5;
+    }
+
+    function checkStartParam() {
+      let startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+      if (!startParam) {
+        const urlParams = new URLSearchParams(window.location.search);
+        startParam = urlParams.get('tgWebAppStartParam') || urlParams.get('room');
+      }
+      if (startParam && startParam.startsWith('room_')) {
+        const targetRoom = startParam.replace('room_', '');
+        joinOnlineRoom(targetRoom);
+        return true;
+      }
+      return false;
     }
 
     function initGame() {
+      if (roomRef) {
+        roomRef.off();
+        roomRef = null;
+      }
+      roomId = null;
+      onlineBanner.classList.remove('show');
+
       size = 3;
       board = Array.from({ length: size }, () => Array(size).fill(null));
       phaseStarter = 'X';
@@ -481,6 +555,96 @@
       gameOver = false;
       winCells = [];
       render();
+    }
+
+    function startOnlineHost() {
+      if (!isFirebaseReady) {
+        showToast('Вставьте databaseURL Firebase в код!');
+        setModeUI('bot');
+        gameMode = 'bot';
+        initGame();
+        return;
+      }
+      if (roomRef) roomRef.off();
+
+      roomId = Math.random().toString(36).substring(2, 8).toUpperCase();
+      myOnlineSymbol = 'X';
+      gameMode = 'online';
+      setModeUI('online');
+
+      size = 3;
+      board = Array.from({ length: size }, () => Array(size).fill(null));
+      phaseStarter = 'X';
+      currentTurn = 'X';
+      burnCharges = { X: 1, O: 1 };
+      burnMode = false;
+      gameOver = false;
+      winCells = [];
+
+      roomRef = db.ref('rooms/' + roomId);
+      syncToFirebase();
+
+      listenToRoom();
+      onlineBanner.classList.add('show');
+      onlineRoleText.textContent = `Сектор #${roomId} • Вы играете за ✕`;
+      render();
+    }
+
+    function joinOnlineRoom(targetRoomId) {
+      if (!isFirebaseReady) {
+        showToast('Ошибка: Firebase не настроен в коде');
+        initGame();
+        return;
+      }
+      if (roomRef) roomRef.off();
+
+      roomId = targetRoomId;
+      myOnlineSymbol = 'O';
+      gameMode = 'online';
+      setModeUI('online');
+
+      roomRef = db.ref('rooms/' + roomId);
+      listenToRoom();
+
+      onlineBanner.classList.add('show');
+      onlineRoleText.textContent = `Дуэль #${roomId} • Вы играете за ○`;
+      showToast('Вы подключились к дуэли за ○!');
+    }
+
+    function syncToFirebase() {
+      if (!roomRef) return;
+      roomRef.set({
+        size: size,
+        board: JSON.stringify(board),
+        currentTurn: currentTurn,
+        phaseStarter: phaseStarter,
+        burnCharges: burnCharges,
+        gameOver: gameOver,
+        winCells: JSON.stringify(winCells)
+      });
+    }
+
+    function listenToRoom() {
+      if (!roomRef) return;
+      roomRef.on('value', (snapshot) => {
+        const data = snapshot.val();
+        if (!data) return;
+
+        const prevTurn = currentTurn;
+        size = data.size || 3;
+        board = JSON.parse(data.board);
+        currentTurn = data.currentTurn;
+        phaseStarter = data.phaseStarter;
+        burnCharges = data.burnCharges || { X: 1, O: 1 };
+        gameOver = data.gameOver || false;
+        winCells = data.winCells ? JSON.parse(data.winCells) : [];
+        burnMode = false;
+
+        if (prevTurn !== currentTurn && currentTurn === myOnlineSymbol && !gameOver) {
+          haptic('medium');
+        }
+        render();
+      });
     }
 
     function render() {
@@ -523,20 +687,37 @@
       if (gameOver && winCells.length > 0) {
         const firstWin = winCells[0];
         const winner = board[firstWin.r][firstWin.c];
-        const wLabel = winner === 'X'
-          ? (gameMode === 'bot' ? '✕ (Победа!)' : '✕ Победили!')
-          : (gameMode === 'bot' ? '○ (Победа ИИ)' : '○ Победили!');
+        let wLabel = '';
+        if (gameMode === 'online') {
+          wLabel = winner === myOnlineSymbol ? `${winner} (Вы победили!)` : `${winner} (Победил соперник)`;
+        } else if (gameMode === 'bot') {
+          wLabel = winner === 'X' ? '✕ (Победа!)' : '○ (Победа ИИ)';
+        } else {
+          wLabel = winner === 'X' ? '✕ Победили!' : '○ Победили!';
+        }
         turnEl.innerHTML = `Итог: <span class="${winner === 'X' ? 'badge-x' : 'badge-o'}">${wLabel}</span>`;
         burnBtn.disabled = true;
       } else {
-        const isBotTurn = gameMode === 'bot' && currentTurn === 'O';
-        const label = currentTurn === 'X'
-          ? (gameMode === 'bot' ? '✕ (Ваш ход)' : '✕ (Игрок 1)')
-          : (gameMode === 'bot' ? '○ (ИИ мыслит...)' : '○ (Игрок 2)');
+        let label = '';
+        let canAct = false;
+
+        if (gameMode === 'online') {
+          const isMyTurn = currentTurn === myOnlineSymbol;
+          label = isMyTurn ? `${currentTurn} (Ваш ход!)` : `${currentTurn} (Ждём соперника...)`;
+          canAct = isMyTurn;
+        } else if (gameMode === 'bot') {
+          const isBotTurn = currentTurn === 'O';
+          label = isBotTurn ? '○ (ИИ мыслит...)' : '✕ (Ваш ход)';
+          canAct = !isBotTurn;
+        } else {
+          label = currentTurn === 'X' ? '✕ (Игрок 1)' : '○ (Игрок 2)';
+          canAct = true;
+        }
+
         turnEl.innerHTML = `Ход: <span class="${currentTurn === 'X' ? 'badge-x' : 'badge-o'}">${label}</span>`;
 
         const hasEnemy = board.some(row => row.includes(enemy));
-        const canBurn = burnCharges[currentTurn] > 0 && !isBotTurn && hasEnemy;
+        const canBurn = burnCharges[currentTurn] > 0 && canAct && hasEnemy;
         burnBtn.disabled = !canBurn;
         burnBtn.classList.toggle('active', burnMode);
         burnBtn.textContent = burnMode
@@ -548,6 +729,11 @@
     function handleCellClick(r, c) {
       if (gameOver) return;
       if (gameMode === 'bot' && currentTurn === 'O') return;
+      if (gameMode === 'online' && currentTurn !== myOnlineSymbol) {
+        showToast('Сейчас ход соперника!');
+        haptic('error');
+        return;
+      }
 
       const enemy = currentTurn === 'X' ? 'O' : 'X';
 
@@ -583,6 +769,7 @@
         gameOver = true;
         burnMode = false;
         haptic('success');
+        if (gameMode === 'online') syncToFirebase();
         render();
         return;
       }
@@ -593,6 +780,7 @@
       }
 
       currentTurn = currentTurn === 'X' ? 'O' : 'X';
+      if (gameMode === 'online') syncToFirebase();
       render();
 
       if (gameMode === 'bot' && currentTurn === 'O' && !gameOver) {
@@ -615,6 +803,7 @@
       burnMode = false;
       haptic('warning');
       showToast(`Экспансия ${size}×${size}! Цель: ${getWinLength()} в ряд`);
+      if (gameMode === 'online') syncToFirebase();
       render();
 
       if (gameMode === 'bot' && currentTurn === 'O' && !gameOver) {
@@ -671,7 +860,6 @@
         return;
       }
 
-      // 1. Немедленная победа ИИ
       for (const cell of empty) {
         board[cell.r][cell.c] = 'O';
         if (checkWin()) {
@@ -681,7 +869,6 @@
         board[cell.r][cell.c] = null;
       }
 
-      // 2. Поиск угроз игрока
       const threats = [];
       for (const cell of empty) {
         board[cell.r][cell.c] = 'X';
@@ -689,7 +876,6 @@
         board[cell.r][cell.c] = null;
       }
 
-      // 3. Орбитальный удар ИИ при двойной угрозе
       if (threats.length >= 2 && burnCharges.O > 0 && playerCells.length > 0) {
         let bestBurn = null;
         let minThreats = threats.length;
@@ -716,7 +902,6 @@
         }
       }
 
-      // 4. Блокировка одиночной угрозы
       if (threats.length > 0) {
         const block = threats[0];
         board[block.r][block.c] = 'O';
@@ -724,7 +909,6 @@
         return;
       }
 
-      // 5. Позиционная оценка с учётом перехвата периметра
       let bestScore = -Infinity;
       let bestMove = empty[0];
       for (const cell of empty) {
@@ -773,6 +957,27 @@
       return total;
     }
 
+    function sendChallengeLink() {
+      let targetUrl = `https://t.me/${botUsername}`;
+      let shareText = 'Попробуй обыграть меня в «Марсианские крестики-нолики»! Древняя игра с экспансией монолита и орбитальными ударами ☄️';
+
+      if (gameMode === 'online' && roomId) {
+        targetUrl = `https://t.me/${botUsername}?startapp=room_${roomId}`;
+        shareText = `Вызываю тебя на онлайн-дуэль в «Марсианские крестики-нолики»! Жми, чтобы войти в сектор #${roomId} ☄️`;
+      }
+
+      const link = `https://t.me/share/url?url=${encodeURIComponent(targetUrl)}&text=${encodeURIComponent(shareText)}`;
+      if (tg) tg.openTelegramLink(link);
+      else window.open(link, '_blank');
+    }
+
+    function setModeUI(mode) {
+      document.querySelectorAll('#modeGroup .btn-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+      document.getElementById('diffGroup').style.display = mode === 'bot' ? 'flex' : 'none';
+    }
+
     burnBtn.addEventListener('click', () => {
       if (burnBtn.disabled) return;
       burnMode = !burnMode;
@@ -782,24 +987,38 @@
 
     document.getElementById('restartBtn').addEventListener('click', () => {
       haptic('medium');
-      initGame();
+      if (gameMode === 'online') {
+        if (myOnlineSymbol === 'X') {
+          size = 3;
+          board = Array.from({ length: size }, () => Array(size).fill(null));
+          phaseStarter = 'X';
+          currentTurn = 'X';
+          burnCharges = { X: 1, O: 1 };
+          burnMode = false;
+          gameOver = false;
+          winCells = [];
+          syncToFirebase();
+        } else {
+          showToast('Перезапустить дуэль может только создатель (✕)');
+        }
+      } else {
+        initGame();
+      }
     });
 
-    document.getElementById('shareBtn').addEventListener('click', () => {
-      const text = encodeURIComponent('Попробуй обыграть меня в «Марсианские крестики-нолики»! Древняя игра с экспансией монолита и орбитальными ударами ☄️');
-      const url = encodeURIComponent('https://t.me/' + botUsername);
-      const link = 'https://t.me/share/url?url=' + url + '&text=' + text;
-      if (tg) tg.openTelegramLink(link);
-      else window.open(link, '_blank');
-    });
+    document.getElementById('shareBtn').addEventListener('click', sendChallengeLink);
+    document.getElementById('inviteOnlineBtn').addEventListener('click', sendChallengeLink);
 
     document.querySelectorAll('#modeGroup .btn-tab').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#modeGroup .btn-tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        gameMode = btn.dataset.mode;
-        document.getElementById('diffGroup').style.display = gameMode === 'bot' ? 'flex' : 'none';
-        initGame();
+        const selectedMode = btn.dataset.mode;
+        if (selectedMode === 'online') {
+          startOnlineHost();
+        } else {
+          gameMode = selectedMode;
+          setModeUI(selectedMode);
+          initGame();
+        }
       });
     });
 
@@ -812,7 +1031,9 @@
       });
     });
 
-    initGame();
+    if (!checkStartParam()) {
+      initGame();
+    }
   </script>
 </body>
 </html>
