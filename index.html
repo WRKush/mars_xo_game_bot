@@ -8,41 +8,383 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
   <style>
-    :root { --bg: #0c0910; --card: #16111d; --cell: #1f1829; --x: #ff5722; --o: #00e5ff; --crater: #07050a; --txt: #ece6f5; --muted: #8b7e9e; --brd: #332744; --accent: #9c27b0; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none; }
-    body { background: radial-gradient(circle at top, #1b1226, var(--bg)); color: var(--txt); display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 14px; overflow-x: hidden; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 420px; margin-bottom: 10px; gap: 8px; }
-    h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.8px; color: var(--txt); text-transform: uppercase; text-shadow: 0 0 12px rgba(156,39,176,0.5); text-align: left; }
-    .lang-btn { background: var(--card); border: 1px solid var(--brd); color: #00e5ff; padding: 5px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; cursor: pointer; flex-shrink: 0; transition: 0.2s; }
-    .lang-btn:active { transform: scale(0.95); }
-    .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 420px; }
-    .tab { background: var(--card); border: 1px solid var(--brd); color: var(--muted); padding: 7px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
-    .tab.active { background: var(--accent); color: #fff; border-color: #ce93d8; box-shadow: 0 0 10px rgba(156,39,176,0.4); }
-    .lobby { display: none; flex-direction: column; gap: 8px; width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--brd); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
-    .lobby-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.82rem; }
-    .room-badge { background: #261c33; border: 1px dashed #ce93d8; padding: 4px 10px; border-radius: 6px; font-family: monospace; font-size: 1rem; font-weight: 800; color: #00e5ff; letter-spacing: 2px; cursor: pointer; }
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap');
+
+    :root {
+      --bg-deep: #06040a;
+      --monolith: #120d1d;
+      --monolith-light: #1c142c;
+      --cell-bg: #161024;
+      --cell-border: #2e2249;
+      --x-core: #ff5722;
+      --x-glow: rgba(255, 87, 34, 0.75);
+      --o-core: #00e5ff;
+      --o-glow: rgba(0, 229, 255, 0.75);
+      --alien-purple: #b388ff;
+      --alien-accent: #7c4dff;
+      --crater-bg: #07040a;
+      --txt: #f3edff;
+      --muted: #8b7ba8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(124, 77, 255, 0.22) 0%, transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(255, 87, 34, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(0, 229, 255, 0.12) 0%, transparent 45%),
+        linear-gradient(rgba(124, 77, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124, 77, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: var(--txt);
+      font-family: 'Rajdhani', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 14px;
+      overflow-x: hidden;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 430px;
+      margin-bottom: 12px;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(179, 136, 255, 0.2);
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #ff7043, #e040fb, #00e5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+      filter: drop-shadow(0 0 10px rgba(224, 64, 251, 0.35));
+    }
+
+    .lang-btn {
+      background: linear-gradient(135deg, #1f1633, #120d1d);
+      border: 1px solid var(--alien-accent);
+      color: var(--o-core);
+      font-family: 'Orbitron', sans-serif;
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+      box-shadow: 0 0 10px rgba(124, 77, 255, 0.25);
+      transition: 0.2s;
+    }
+
+    .lang-btn:active { transform: scale(0.94); }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 430px;
+    }
+
+    .tab {
+      background: var(--monolith);
+      border: 1px solid var(--cell-border);
+      color: var(--muted);
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, #651fff, #aa00ff);
+      color: #fff;
+      border-color: #ea80fc;
+      box-shadow: 0 0 16px rgba(170, 0, 255, 0.55);
+    }
+
+    .lobby {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 430px;
+      background: linear-gradient(180deg, var(--monolith-light), var(--monolith));
+      border: 1px solid var(--alien-accent);
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      box-shadow: inset 0 0 15px rgba(124, 77, 255, 0.15);
+    }
+
+    .lobby-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .room-badge {
+      background: #0a0712;
+      border: 1px dashed var(--o-core);
+      padding: 3px 10px;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--o-core);
+      letter-spacing: 2px;
+      cursor: pointer;
+      text-shadow: 0 0 8px var(--o-glow);
+    }
+
     .join-box { display: flex; gap: 6px; flex: 1; justify-content: flex-end; }
-    .code-input { width: 85px; background: #0c0910; border: 1px solid var(--brd); color: #fff; padding: 6px 8px; border-radius: 6px; font-family: monospace; font-size: 0.85rem; text-transform: uppercase; text-align: center; outline: none; }
-    .code-input:focus { border-color: #00e5ff; }
-    .join-btn { background: #00838f; border: none; color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-    .bar { background: var(--card); border: 1px solid var(--brd); border-radius: 10px; padding: 10px 14px; width: 100%; max-width: 420px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.85rem; }
-    .board { display: grid; width: 100%; max-width: 420px; aspect-ratio: 1/1; gap: 6px; background: var(--card); padding: 9px; border-radius: 14px; border: 2px solid var(--brd); margin-bottom: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.6); }
-    .cell { background: var(--cell); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid #2b203b; padding: 12%; transition: transform 0.12s, border-color 0.2s; }
-    .cell:active { transform: scale(0.93); }
-    .cell svg { width: 100%; height: 100%; display: block; }
-    .cell.crater { background: var(--crater); border: 1px dashed #3e2723; cursor: not-allowed; }
-    .cell.target { border: 2px solid #ff9800; box-shadow: inset 0 0 12px rgba(255,152,0,0.5); }
-    .cell.win { background: rgba(156,39,176,0.28); border: 2px solid #fff; }
-    .btn { width: 100%; max-width: 420px; padding: 12px; border-radius: 10px; border: 1px solid #ff9800; background: linear-gradient(135deg, #2d1810, #1c0f0a); color: #ffb74d; font-weight: 800; font-size: 0.88rem; cursor: pointer; margin-bottom: 8px; }
-    .btn.active { background: #ff9800; color: #0c0910; }
-    .btn:disabled { opacity: 0.35; border-color: var(--brd); color: var(--muted); cursor: not-allowed; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 420px; margin-bottom: 10px; }
-    .sbtn { padding: 10px; border-radius: 10px; border: 1px solid var(--brd); background: var(--card); color: var(--txt); font-weight: 700; font-size: 0.82rem; cursor: pointer; }
-    .share { background: #194d66; border-color: #2979ff; color: #e1f5fe; }
-    .rules { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--brd); border-radius: 10px; padding: 10px 12px; font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
-    .rules summary { font-weight: 700; color: var(--txt); cursor: pointer; }
-    .rules ul { margin-top: 6px; padding-left: 16px; }
-    .rules li { margin-bottom: 4px; }
+
+    .code-input {
+      width: 82px;
+      background: #08050e;
+      border: 1px solid var(--cell-border);
+      color: #fff;
+      padding: 5px 8px;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      text-align: center;
+      outline: none;
+    }
+
+    .code-input:focus { border-color: var(--o-core); box-shadow: 0 0 8px rgba(0, 229, 255, 0.3); }
+
+    .join-btn {
+      background: linear-gradient(135deg, #00b8d4, #00838f);
+      border: none;
+      color: #fff;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+    }
+
+    .bar {
+      background: linear-gradient(90deg, rgba(28, 20, 44, 0.95), rgba(18, 13, 29, 0.95));
+      border: 1px solid rgba(179, 136, 255, 0.3);
+      padding: 10px 14px;
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .monolith-frame {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      aspect-ratio: 1 / 1;
+      padding: 12px;
+      margin-bottom: 14px;
+      background: linear-gradient(145deg, #211736, #0d0917);
+      border: 2px solid #4a3575;
+      clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+      box-shadow:
+        0 0 35px rgba(124, 77, 255, 0.25),
+        inset 0 0 25px rgba(0, 0, 0, 0.85);
+    }
+
+    .monolith-frame::before {
+      content: "◈ ⟡ ◈";
+      position: absolute;
+      top: 1px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.55rem;
+      letter-spacing: 6px;
+      color: rgba(179, 136, 255, 0.45);
+      pointer-events: none;
+    }
+
+    .board {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      gap: 6px;
+      background: rgba(8, 5, 14, 0.75);
+      padding: 6px;
+      border: 1px solid rgba(124, 77, 255, 0.25);
+    }
+
+    .cell {
+      position: relative;
+      background: radial-gradient(circle at center, #201736 0%, #130d21 100%);
+      border: 1px solid #352754;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 8%;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+
+    .cell:hover:not(.crater) {
+      border-color: #7c4dff;
+      box-shadow: inset 0 0 12px rgba(124, 77, 255, 0.35);
+    }
+
+    .cell:active { transform: scale(0.92); }
+
+    .cell svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      animation: runeAppear 0.24s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @keyframes runeAppear {
+      0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .cell.crater {
+      background: radial-gradient(circle at center, #1c0b08 0%, #050307 80%);
+      border: 1px dashed #6d2c1d;
+      cursor: not-allowed;
+      box-shadow: inset 0 0 18px rgba(255, 87, 34, 0.35);
+    }
+
+    .cell.target {
+      border: 2px solid #ff9800;
+      animation: targetPulse 0.9s infinite alternate;
+    }
+
+    @keyframes targetPulse {
+      from { box-shadow: inset 0 0 8px rgba(255, 152, 0, 0.4), 0 0 6px rgba(255, 152, 0, 0.4); }
+      to { box-shadow: inset 0 0 20px rgba(255, 87, 34, 0.9), 0 0 14px rgba(255, 152, 0, 0.8); }
+    }
+
+    .cell.win {
+      background: radial-gradient(circle at center, rgba(224, 64, 251, 0.4), rgba(124, 77, 255, 0.2));
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 18px rgba(224, 64, 251, 0.8), inset 0 0 15px rgba(255, 255, 255, 0.5);
+    }
+
+    .btn {
+      width: 100%;
+      max-width: 430px;
+      padding: 13px;
+      border: 1px solid #ff6d00;
+      background: linear-gradient(135deg, #33160c, #1a0a05);
+      color: #ffab40;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      box-shadow: 0 0 15px rgba(255, 109, 0, 0.2);
+      transition: all 0.2s;
+    }
+
+    .btn.active {
+      background: linear-gradient(135deg, #ff9100, #ff3d00);
+      color: #08050d;
+      border-color: #fff;
+      box-shadow: 0 0 22px rgba(255, 109, 0, 0.75);
+    }
+
+    .btn:disabled {
+      opacity: 0.32;
+      border-color: var(--cell-border);
+      color: var(--muted);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      max-width: 430px;
+      margin-bottom: 12px;
+    }
+
+    .sbtn {
+      padding: 11px;
+      border: 1px solid var(--cell-border);
+      background: linear-gradient(135deg, #1b132b, #110c1c);
+      color: var(--txt);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      transition: 0.2s;
+    }
+
+    .sbtn:active { transform: scale(0.96); }
+
+    .share {
+      background: linear-gradient(135deg, #006064, #01579b);
+      border-color: #00e5ff;
+      color: #e0f7fa;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
+    }
+
+    .rules {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(18, 13, 29, 0.9);
+      border: 1px solid var(--cell-border);
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+
+    .rules summary {
+      font-weight: 700;
+      color: var(--alien-purple);
+      cursor: pointer;
+      letter-spacing: 0.5px;
+    }
+
+    .rules ul { margin-top: 8px; padding-left: 16px; }
+    .rules li { margin-bottom: 5px; }
+    .rules b { color: var(--txt); }
   </style>
 </head>
 <body>
@@ -65,7 +407,7 @@
       <span id="roleBadge" style="font-weight:700;color:#ff5722">Вы: ✕</span>
     </div>
     <div class="lobby-row">
-      <span id="lblJoinFriend" style="color:var(--muted);font-size:0.75rem">Войти по коду:</span>
+      <span id="lblJoinFriend" style="color:var(--muted);font-size:0.78rem">Войти по коду:</span>
       <div class="join-box">
         <input type="text" id="joinInput" class="code-input" maxlength="4" placeholder="CODE">
         <button class="join-btn" id="joinBtn" onclick="joinByInput()">Войти</button>
@@ -75,10 +417,12 @@
 
   <div class="bar">
     <div id="status">Ход: ✕</div>
-    <div id="info" style="text-align:right;font-size:0.75rem;color:var(--muted)">Сектор: 3×3</div>
+    <div id="info" style="text-align:right;font-size:0.78rem;color:var(--muted)">Сектор: 3×3</div>
   </div>
 
-  <div class="board" id="board"></div>
+  <div class="monolith-frame">
+    <div class="board" id="board"></div>
+  </div>
 
   <button class="btn" id="burnBtn" onclick="toggleBurn()">☄️ Выжечь фигуру врага (1 заряд)</button>
 
@@ -218,7 +562,6 @@
       applyLang();
     }
 
-    // Автоматическая самоочистка комнат старше 24 часов (до 15 штук за заход)
     function cleanupOldRooms() {
       if (!db) return;
       const cutoff = Date.now() - 24 * 60 * 60 * 1000;
@@ -236,9 +579,63 @@
       });
     }
 
-    const svgX = '<svg viewBox="0 0 100 100"><path d="M20 20 L80 80 M80 20 L20 80" stroke="#ff5722" stroke-width="14" stroke-linecap="round"/><circle cx="50" cy="50" r="8" fill="#ff9800"/></svg>';
-    const svgO = '<svg viewBox="0 0 100 100"><polygon points="50,12 85,32 85,68 50,88 15,68 15,32" fill="none" stroke="#00e5ff" stroke-width="12" stroke-linejoin="round"/><circle cx="50" cy="50" r="10" fill="#00e5ff"/></svg>';
-    const svgCrater = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#1a0d0a" stroke="#ff5722" stroke-width="5" stroke-dasharray="10 6"/><path d="M35 45 L50 60 L65 40" fill="none" stroke="#ff9800" stroke-width="5" stroke-linecap="round"/></svg>';
+    // Детализированные светящиеся инопланетные руны (SVG с фильтрами свечения и градиентами)
+    const svgX = `
+      <svg viewBox="0 0 100 100">
+        <defs>
+          <filter id="glowX" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="4.5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <linearGradient id="gradX" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff9100"/>
+            <stop offset="50%" stop-color="#ff3d00"/>
+            <stop offset="100%" stop-color="#d50000"/>
+          </linearGradient>
+        </defs>
+        <polygon points="50,8 92,50 50,92 8,50" fill="none" stroke="rgba(255,87,34,0.22)" stroke-width="2"/>
+        <path d="M18 18 L82 82 M82 18 L18 82" stroke="url(#gradX)" stroke-width="13" stroke-linecap="round" filter="url(#glowX)"/>
+        <path d="M24 24 L76 76 M76 24 L24 76" stroke="#ffd180" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+        <polygon points="50,38 62,50 50,62 38,50" fill="#ffab40" filter="url(#glowX)"/>
+      </svg>`;
+
+    const svgO = `
+      <svg viewBox="0 0 100 100">
+        <defs>
+          <filter id="glowO" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="4.5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <linearGradient id="gradO" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#84ffff"/>
+            <stop offset="50%" stop-color="#00e5ff"/>
+            <stop offset="100%" stop-color="#2979ff"/>
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(0,229,255,0.2)" stroke-width="2" stroke-dasharray="6 4"/>
+        <polygon points="50,10 85,30 85,70 50,90 15,70 15,30" fill="none" stroke="url(#gradO)" stroke-width="11" stroke-linejoin="round" filter="url(#glowO)"/>
+        <polygon points="50,18 78,34 78,66 50,82 22,66 22,34" fill="none" stroke="#e0f7fa" stroke-width="2" opacity="0.8"/>
+        <circle cx="50" cy="50" r="11" fill="#00e5ff" filter="url(#glowO)"/>
+        <circle cx="50" cy="50" r="4" fill="#ffffff"/>
+      </svg>`;
+
+    const svgCrater = `
+      <svg viewBox="0 0 100 100">
+        <defs>
+          <filter id="glowCrater" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <radialGradient id="lavaCore" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff3d00" stop-opacity="0.65"/>
+            <stop offset="60%" stop-color="#3e1209" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#07040a" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <circle cx="50" cy="50" r="40" fill="url(#lavaCore)" stroke="#8d3620" stroke-width="4" stroke-dasharray="12 5 4 5"/>
+        <path d="M25 32 L45 48 L32 72 M75 28 L55 50 L72 74 M45 48 L55 50" fill="none" stroke="#ff6d00" stroke-width="4" stroke-linecap="round" filter="url(#glowCrater)"/>
+        <circle cx="50" cy="50" r="7" fill="#ff9100" filter="url(#glowCrater)"/>
+      </svg>`;
 
     let size = 3, board = [], turn = 'X', starter = 'X', charges = { X: 1, O: 1 };
     let burn = false, over = false, mode = 'bot', diff = 'hard', wins = [];
